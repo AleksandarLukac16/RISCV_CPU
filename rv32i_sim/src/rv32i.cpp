@@ -11,15 +11,15 @@ void RV32I::decode()
     switch (get_opcode())
     {
     case  LUI:
-        /* code */
+        lui();
         break;
 
     case  AUIPC:
-        /* code */
+        auipc();
         break;
 
     case  JAL:
-        /* code */
+        jal();
         break;
 
     case  JALR:
