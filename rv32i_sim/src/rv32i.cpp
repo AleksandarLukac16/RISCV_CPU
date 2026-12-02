@@ -3,7 +3,8 @@
 
 void RV32I::fetch()
 {
-    this->ir = code_cache.read(this->pc);
+    this->if_id.ir = this->code_cache.read(this->pc);
+    this->if_id.pc = this->pc;
 }
 
 void RV32I::decode()
@@ -40,11 +41,11 @@ void RV32I::decode()
         break;
 
     case  OP_IMM:
-        /* code */
+        decode_i_type();
         break;
 
     case  OP:
-        /* code */
+        decode_r_type();
         break;
 
     case  FENCE:
@@ -60,4 +61,7 @@ void RV32I::decode()
     }
 }
 
-
+void RV32I::execute()
+{
+    
+}
