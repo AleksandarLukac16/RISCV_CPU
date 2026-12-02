@@ -11,31 +11,32 @@ void RV32I::decode()
     switch (get_opcode())
     {
     case  LUI:
-        lui();
+        
+        decode_u_type();
         break;
 
     case  AUIPC:
-        auipc();
+        decode_u_type();
         break;
 
     case  JAL:
-        jal();
+        decode_j_type();
         break;
 
     case  JALR:
-        /* code */
+        decode_i_type();
         break;
 
     case  BRANCH:
-        /* code */
+        decode_b_type();
         break;
 
     case  LOAD:
-        /* code */
+        decode_i_type();
         break;
 
     case  STORE:
-        /* code */
+        decode_s_type();
         break;
 
     case  OP_IMM:
@@ -58,4 +59,5 @@ void RV32I::decode()
         break;
     }
 }
+
 

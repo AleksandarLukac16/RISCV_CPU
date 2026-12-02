@@ -11,6 +11,7 @@
 #define OPCODE_MASK ~((~((uint32_t)0))<<7)
 #define U_IMM_MASK (~((uint32_t)0))<<12
 #define RD_MASK (~((uint32_t)0))<<20>>27<<7
+#define NEXT_INSTRUCTION_OFFSET 4;
 
 
 class RV32I
@@ -29,9 +30,15 @@ class RV32I
     protected:
 
 
-    inline void lui();
-    inline void auipc();
-    inline void jal();
+    inline void decode_r_type();
+    inline void decode_i_type();
+    inline void decode_s_type();
+    inline void decode_b_type();
+    inline void decode_u_type();
+    inline void decode_j_type();
+
+
+    
 
 
     inline uint8_t get_opcode();
@@ -42,7 +49,7 @@ class RV32I
 
 
     private:
-    uint32_t ir;
+    uint32_t ir; // need to make it care about pipeline
     uint32_t x[GPR_CNT];
     uint32_t pc;
     Memory<MEM_SIZE> code_cache;
@@ -51,19 +58,31 @@ class RV32I
 
 };
 
-inline void RV32I::lui()
+
+inline void RV32I::decode_r_type()
 {
-    this->x[get_rd()] = get_imm_u() << 12;
+
 }
 
-inline void RV32I::auipc()
-{
-    this->x[get_rd()] = (get_imm_u()<<12) + this->pc;
-}
-
-inline void RV32I::jal()
+inline void RV32I::decode_i_type()
 {
     
+}
+
+inline void RV32I::decode_s_type()
+{
+}
+
+inline void RV32I::decode_b_type()
+{
+}
+
+inline void RV32I::decode_u_type()
+{
+}
+
+inline void RV32I::decode_j_type()
+{
 }
 
 inline uint8_t RV32I::get_opcode()
