@@ -22,6 +22,14 @@ class Passable{
     virtual void pass(Passable*) =0;
 };
 
+typedef struct _pc_if : public Passable
+{
+    uint32_t pc;
+
+    virtual void pass(Passable*) override;
+
+} PC_IF;
+
 typedef struct _if_id : public Passable
 {
 
@@ -74,6 +82,7 @@ typedef struct _mem_wb : public Passable
     uint32_t mem_out;
     uint32_t rs2;
     uint32_t rs1;
+    uint32_t opcode;
 
     virtual void pass(Passable*) override;
 
@@ -88,6 +97,9 @@ typedef struct _mem_wb : public Passable
 class RV32I
 {
     public:
+
+    friend class RV32I_CTRL;
+
 
     void fetch();
     void decode();
@@ -132,10 +144,9 @@ class RV32I
     
 
     private:
-    uint32_t ir; // need to make it care about pipeline
     uint32_t x[GPR_CNT];
-    uint32_t pc;
 
+    PC_IF pc_if[2];
     IF_ID if_id[2];
     ID_EX id_ex[2];
     EX_MEM ex_mem[2];

@@ -28,7 +28,10 @@ class Memory{
 template <uint32_t MEM_SIZE>
 inline uint32_t Memory<MEM_SIZE>::read(uint32_t address)
 {
-    return mem[address];
+    return (uint32_t)mem[address]
+         | (uint32_t)mem[address + 1] << 8
+         | (uint32_t)mem[address + 2] << 16
+         | (uint32_t)mem[address + 3] << 24;
 }
 
 template <uint32_t MEM_SIZE>
