@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include "memory.hpp"
+#include <string>
 
 #define GPR_CNT 32
 
@@ -27,6 +28,7 @@ typedef struct _pc_if : public Passable
     uint32_t pc;
 
     virtual void pass(Passable*) override;
+    std::string print();
 
 } PC_IF;
 
@@ -35,7 +37,7 @@ typedef struct _if_id : public Passable
 
     uint32_t pc;
     uint32_t ir;
-    
+    std::string print();
     virtual void pass(Passable*) override;
 
 } IF_ID;
@@ -52,6 +54,7 @@ typedef struct _id_ex : public Passable
     uint32_t opcode;
 
     virtual void pass(Passable*) override;
+    std::string print();
 
 
 } ID_EX;
@@ -70,6 +73,7 @@ typedef struct _ex_mem : public Passable
     uint32_t opcode;
 
     virtual void pass(Passable*) override;
+    std::string print();
 
 } EX_MEM;
 
@@ -85,12 +89,26 @@ typedef struct _mem_wb : public Passable
     uint32_t opcode;
 
     virtual void pass(Passable*) override;
+    std::string print();
 
 
 } MEM_WB;
 
 
+typedef struct _reg
+{
+    private:
+    uint32_t x[GPR_CNT];
 
+
+    public:
+    uint32_t read(uint32_t i);
+    void write(uint32_t i , uint32_t val);
+    std::string print();
+    
+
+
+}REG_FILE;
 
 
 
@@ -98,6 +116,8 @@ class RV32I
 {
     public:
 
+
+    
     friend class RV32I_CTRL;
 
 
@@ -106,6 +126,8 @@ class RV32I
     void execute();
     void mem();
     void wb();
+    inline void change_state_pointer();
+    void print_state();
 
 
 
@@ -119,7 +141,6 @@ class RV32I
     inline void decode_b_type();
     inline void decode_u_type();
     inline void decode_j_type();
-    inline void change_state_pointer();
     
 
 
@@ -144,8 +165,8 @@ class RV32I
     
 
     private:
-    uint32_t x[GPR_CNT];
-
+    REG_FILE gpr;
+    
     PC_IF pc_if[2];
     IF_ID if_id[2];
     ID_EX id_ex[2];
@@ -234,6 +255,8 @@ inline void RV32I::change_state_pointer()
     state_pointer ^= 1 ;
 }
 
+
+
 inline void RV32I::lui()
 {
     this->ex_mem[!state_pointer].alu_out = this->id_ex[state_pointer].imm;
@@ -254,7 +277,7 @@ inline void RV32I::jal()
 inline void RV32I::jalr()
 {
     this->ex_mem[!state_pointer].alu_out = this->id_ex[state_pointer].pc + NEXT_INSTRUCTION_OFFSET;
-    this->ex_mem[!state_pointer].target_pc  = (this->x[this->id_ex[state_pointer].rs1] + this->id_ex[state_pointer].imm) & ~1u;
+    this->ex_mem[!state_pointer].target_pc  = (this->gpr.read(this->id_ex[state_pointer].rs1) + this->id_ex[state_pointer].imm) & ~1u;
     take_branch = TAKE;
 }
 
@@ -305,7 +328,7 @@ inline void RV32I::branch()
 
 inline void RV32I::b(uint8_t (*cond)(uint32_t ,uint32_t))
 {
-    if (cond(this->x[this->id_ex[state_pointer].rs1],this->x[this->id_ex[state_pointer].rs2]))
+    if (cond(this->gpr.read(this->id_ex[state_pointer].rs1),this->gpr.read(this->id_ex[state_pointer].rs2)))
     {
         this->ex_mem[!state_pointer].target_pc = this->id_ex[state_pointer].pc + this->id_ex[state_pointer].imm;
         take_branch = TAKE;
@@ -316,12 +339,12 @@ inline void RV32I::b(uint8_t (*cond)(uint32_t ,uint32_t))
 
 inline void RV32I::load()
 {
-    this->ex_mem[!state_pointer].alu_out = this->id_ex[state_pointer].imm + this->x[this->id_ex[state_pointer].rs1];
+    this->ex_mem[!state_pointer].alu_out = this->id_ex[state_pointer].imm + this->gpr.read(this->id_ex[state_pointer].rs1);
 }
 
 inline void RV32I::store()
 {
-    this->ex_mem[!state_pointer].alu_out = this->id_ex[state_pointer].imm + this->x[this->id_ex[state_pointer].rs1];
+    this->ex_mem[!state_pointer].alu_out = this->id_ex[state_pointer].imm + this->gpr.read(this->id_ex[state_pointer].rs1);
 }
 
 inline void RV32I::op_imm()
@@ -387,7 +410,7 @@ inline void RV32I::op_imm()
 
 inline void RV32I::alu_imm(uint32_t (*op)(uint32_t,uint32_t))
 {
-    this->ex_mem[!state_pointer].alu_out = op(this->x[this->id_ex[state_pointer].rs1],this->id_ex[state_pointer].imm);
+    this->ex_mem[!state_pointer].alu_out = op(this->gpr.read(this->id_ex[state_pointer].rs1),this->id_ex[state_pointer].imm);
 }
 
 inline void RV32I::op()
@@ -457,7 +480,7 @@ inline void RV32I::op()
 
 inline void RV32I::alu_reg(uint32_t (*op)(uint32_t,uint32_t))
 {
-    this->ex_mem[!state_pointer].alu_out = op(this->x[this->id_ex[state_pointer].rs1],this->x[this->id_ex[state_pointer].rs2]);
+    this->ex_mem[!state_pointer].alu_out = op(this->gpr.read(this->id_ex[state_pointer].rs1),this->gpr.read(this->id_ex[state_pointer].rs2));
 }
 
 inline uint8_t RV32I::get_opcode()

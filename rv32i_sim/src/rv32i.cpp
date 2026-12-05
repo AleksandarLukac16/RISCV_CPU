@@ -1,5 +1,15 @@
 #include "rv32i.hpp"
 #include "opcodes.hpp"
+#include <iostream>
+#include <cstdio>
+
+static std::string to_hex(uint32_t val)
+{
+    char buf[11];
+    snprintf(buf, sizeof(buf), "0x%08X", val);
+    return std::string(buf);
+}
+
 
 void RV32I::fetch()
 {
@@ -64,14 +74,19 @@ void RV32I::decode()
 
     case  OP:
         decode_r_type();
+        instruction = RV32I::op;
         break;
 
     case  FENCE:
-        /* code */
+        
+        std::cout<<"ERROR"<<std::endl;
+        while(1){};
         break;
 
     case  SYSTEM:
-        /* code */
+        
+        std::cout<<"ERROR"<<std::endl;
+        while(1){};
         break;
 
     default:
@@ -118,7 +133,7 @@ void RV32I::mem()
         }
     }else if (this->ex_mem[state_pointer].opcode == STORE)
     {
-        uint32_t data = this->x[this->ex_mem[state_pointer].rs2];
+        uint32_t data = this->gpr.read(this->ex_mem[state_pointer].rs2);
 
         switch (this->ex_mem[state_pointer].funct3)
         {
@@ -147,13 +162,10 @@ void RV32I::wb()
 {
     uint32_t rd = this->mem_wb[state_pointer].rd;
 
-    if (rd == 0)
-        return;
-
     switch (this->mem_wb[state_pointer].opcode)
     {
     case LOAD:
-        this->x[rd] = this->mem_wb[state_pointer].mem_out;
+        this->gpr.write(rd, this->mem_wb[state_pointer].mem_out);
         break;
 
     case LUI:
@@ -162,7 +174,7 @@ void RV32I::wb()
     case JALR:
     case OP_IMM:
     case OP:
-        this->x[rd] = this->mem_wb[state_pointer].alu_out;
+        this->gpr.write(rd, this->mem_wb[state_pointer].alu_out);
         break;
 
     default:
@@ -175,6 +187,20 @@ void _pc_if::pass(Passable *next)
     IF_ID *if_id = static_cast<IF_ID *>(next);
 
     if_id->pc = this->pc;
+}
+
+std::string _pc_if::print()
+{
+    return std::string("PC_IF: \n").append("PC: ").append(to_hex(this->pc));
+}
+
+std::string _if_id::print()
+{
+    std::string pc_s= to_hex(this->pc);
+    std::string ir_s = to_hex(this->ir);
+
+    return std::string("IF_ID :\n").append("PC:").append(pc_s)
+    .append("\n").append("IR:").append(ir_s);
 }
 
 void _if_id::pass(Passable *next)
@@ -199,6 +225,19 @@ void _id_ex::pass(Passable *next)
     ex_mem->opcode = this->opcode;
 }
 
+std::string _id_ex::print()
+{
+    return std::string("ID_EX :\n")
+    .append("PC:").append(to_hex(this->pc)).append("\n")
+    .append("RS1:").append(std::to_string(this->rs1)).append("\n")
+    .append("RS2:").append(std::to_string(this->rs2)).append("\n")
+    .append("RD:").append(std::to_string(this->rd)).append("\n")
+    .append("FUNCT3:").append(std::to_string(this->funct3)).append("\n")
+    .append("FUNCT7:").append(std::to_string(this->funct7)).append("\n")
+    .append("IMM:").append(std::to_string(this->imm)).append("\n")
+    .append("OPCODE:").append(std::to_string(this->opcode));
+}
+
 void _ex_mem::pass(Passable *next)
 {
     MEM_WB *mem_wb = static_cast<MEM_WB *>(next);
@@ -211,7 +250,91 @@ void _ex_mem::pass(Passable *next)
     mem_wb->opcode  = this->opcode;
 }
 
+std::string _ex_mem::print()
+{
+    return std::string("EX_MEM :\n")
+    .append("PC:").append(to_hex(this->pc)).append("\n")
+    .append("RS1:").append(std::to_string(this->rs1)).append("\n")
+    .append("RS2:").append(std::to_string(this->rs2)).append("\n")
+    .append("RD:").append(std::to_string(this->rd)).append("\n")
+    .append("ALU_OUT:").append(std::to_string(this->alu_out)).append("\n")
+    .append("TARGET_PC:").append(to_hex(this->target_pc)).append("\n")
+    .append("FUNCT3:").append(std::to_string(this->funct3)).append("\n")
+    .append("FUNCT7:").append(std::to_string(this->funct7)).append("\n")
+    .append("IMM:").append(std::to_string(this->imm)).append("\n")
+    .append("OPCODE:").append(std::to_string(this->opcode));
+}
+
 void _mem_wb::pass(Passable *)
 {
 
+}
+
+std::string _mem_wb::print()
+{
+    return std::string("MEM_WB :\n")
+    .append("PC:").append(to_hex(this->pc)).append("\n")
+    .append("RD:").append(std::to_string(this->rd)).append("\n")
+    .append("ALU_OUT:").append(std::to_string(this->alu_out)).append("\n")
+    .append("MEM_OUT:").append(std::to_string(this->mem_out)).append("\n")
+    .append("RS2:").append(std::to_string(this->rs2)).append("\n")
+    .append("RS1:").append(std::to_string(this->rs1)).append("\n")
+    .append("OPCODE:").append(std::to_string(this->opcode));
+}
+
+uint32_t _reg::read(uint32_t i)
+{
+    if(i == 0) return 0;
+    return x[i];
+}
+
+void _reg::write(uint32_t i,uint32_t val)
+{
+    if (i == 0) return;
+    x[i] = val;
+
+
+}
+
+std::string _reg::print()
+{
+    std::string s("REG_FILE :");
+
+    for (uint32_t i = 0; i < GPR_CNT; i++)
+        s.append("\nx").append(std::to_string(i)).append(":").append(std::to_string(this->read(i)));
+
+    return s;
+}
+
+
+void RV32I::print_state()
+{
+    std::cout<<"PC_IF :\n"
+    <<"_______________________\n"
+    <<"State t: "<<this->pc_if[state_pointer].print()<<"\n"
+    <<"State t+1: "<<this->pc_if[!state_pointer].print()<<"\n\n";
+
+    std::cout<<"IF_ID :\n"
+    <<"_______________________\n"
+    <<"State t: "<<this->if_id[state_pointer].print()<<"\n"
+    <<"State t+1: "<<this->if_id[!state_pointer].print()<<"\n\n";
+
+    std::cout<<"ID_EX :\n"
+    <<"_______________________\n"
+    <<"State t: "<<this->id_ex[state_pointer].print()<<"\n"
+    <<"State t+1: "<<this->id_ex[!state_pointer].print()<<"\n\n";
+
+    std::cout<<"EX_MEM :\n"
+    <<"_______________________\n"
+    <<"State t: "<<this->ex_mem[state_pointer].print()<<"\n"
+    <<"State t+1: "<<this->ex_mem[!state_pointer].print()<<"\n\n";
+
+    std::cout<<"MEM_WB :\n"
+    <<"_______________________\n"
+    <<"State t: "<<this->mem_wb[state_pointer].print()<<"\n"
+    <<"State t+1: "<<this->mem_wb[!state_pointer].print()<<"\n\n";
+
+    std::cout<<"REG_FILE :\n"
+    <<"_______________________\n"
+    <<this->gpr.print()<<"\n\n";
 }
