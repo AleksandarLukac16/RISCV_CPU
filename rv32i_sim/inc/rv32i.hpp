@@ -4,10 +4,6 @@
 #include <string>
 
 #define GPR_CNT 32
-
-
-//this is abstract of a RV32I core
-
 #define MEM_SIZE 8000
 #define OPCODE_MASK ~((~((uint32_t)0))<<7)
 #define U_IMM_MASK (~((uint32_t)0))<<12
@@ -27,6 +23,7 @@ typedef struct _pc_if : public Passable
 {
     uint32_t pc;
 
+    _pc_if();
     virtual void pass(Passable*) override;
     std::string print();
 
@@ -34,9 +31,10 @@ typedef struct _pc_if : public Passable
 
 typedef struct _if_id : public Passable
 {
-
     uint32_t pc;
     uint32_t ir;
+
+    _if_id();
     std::string print();
     virtual void pass(Passable*) override;
 
@@ -53,6 +51,7 @@ typedef struct _id_ex : public Passable
     int32_t imm;
     uint32_t opcode;
 
+    _id_ex();
     virtual void pass(Passable*) override;
     std::string print();
 
@@ -72,6 +71,7 @@ typedef struct _ex_mem : public Passable
     int32_t imm;
     uint32_t opcode;
 
+    _ex_mem();
     virtual void pass(Passable*) override;
     std::string print();
 
@@ -88,9 +88,9 @@ typedef struct _mem_wb : public Passable
     uint32_t rs1;
     uint32_t opcode;
 
+    _mem_wb();
     virtual void pass(Passable*) override;
     std::string print();
-
 
 } MEM_WB;
 
@@ -98,16 +98,16 @@ typedef struct _mem_wb : public Passable
 typedef struct _reg
 {
     private:
+
     uint32_t x[GPR_CNT];
 
-
     public:
+
+    _reg();
     uint32_t read(uint32_t i);
     void write(uint32_t i , uint32_t val);
     std::string print();
     
-
-
 }REG_FILE;
 
 
@@ -116,10 +116,9 @@ class RV32I
 {
     public:
 
+    RV32I();
 
-    
     friend class RV32I_CTRL;
-
 
     void fetch();
     void decode();
@@ -129,11 +128,7 @@ class RV32I
     inline void change_state_pointer();
     void print_state();
 
-
-
-
     protected:
-
 
     inline void decode_r_type();
     inline void decode_i_type();
@@ -141,9 +136,6 @@ class RV32I
     inline void decode_b_type();
     inline void decode_u_type();
     inline void decode_j_type();
-    
-
-
     inline void lui();
     inline void auipc();
     inline void jal();
@@ -156,32 +148,22 @@ class RV32I
     inline void alu_imm(uint32_t (*op)(uint32_t,uint32_t));
     inline void op();
     inline void alu_reg(uint32_t (*op)(uint32_t,uint32_t));
-    
-
-    
-
-
     inline uint8_t get_opcode();
     
-
     private:
+
     REG_FILE gpr;
-    
     PC_IF pc_if[2];
     IF_ID if_id[2];
     ID_EX id_ex[2];
     EX_MEM ex_mem[2];
     MEM_WB mem_wb [2];
-    
     Memory<MEM_SIZE> code_cache;
     Memory<MEM_SIZE> data_cache;
     inst instruction;
     uint8_t take_branch;
     uint8_t take_prediction;
-
     uint8_t state_pointer;
-
-    
 
 };
 

@@ -12,11 +12,8 @@ class RV32I_CTRL
     public:
 
     RV32I_CTRL(RV32I*);
+    void start();
     
-    
-
-
-
     protected:
     private:
 

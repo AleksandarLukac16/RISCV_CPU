@@ -10,6 +10,7 @@ static std::string to_hex(uint32_t val)
     return std::string(buf);
 }
 
+RV32I::RV32I():take_branch(NO_TAKE),take_prediction(0),state_pointer(0){}
 
 void RV32I::fetch()
 {
@@ -182,6 +183,8 @@ void RV32I::wb()
     }
 }
 
+_pc_if::_pc_if():pc(0){}
+
 void _pc_if::pass(Passable *next)
 {
     IF_ID *if_id = static_cast<IF_ID *>(next);
@@ -193,6 +196,8 @@ std::string _pc_if::print()
 {
     return std::string("PC_IF: \n").append("PC: ").append(to_hex(this->pc));
 }
+
+_if_id::_if_id():pc(0),ir(0){}
 
 std::string _if_id::print()
 {
@@ -210,6 +215,8 @@ void _if_id::pass(Passable *next)
     id_ex->pc     = this->pc;
     id_ex->opcode = this->ir & OPCODE_MASK;
 }
+
+_id_ex::_id_ex():pc(0),rs1(0),rs2(0),rd(0),funct3(0),funct7(0),imm(0),opcode(0){}
 
 void _id_ex::pass(Passable *next)
 {
@@ -238,6 +245,8 @@ std::string _id_ex::print()
     .append("OPCODE:").append(std::to_string(this->opcode));
 }
 
+_ex_mem::_ex_mem():pc(0),rs1(0),rs2(0),rd(0),alu_out(0),target_pc(0),funct3(0),funct7(0),imm(0),opcode(0){}
+
 void _ex_mem::pass(Passable *next)
 {
     MEM_WB *mem_wb = static_cast<MEM_WB *>(next);
@@ -265,6 +274,8 @@ std::string _ex_mem::print()
     .append("OPCODE:").append(std::to_string(this->opcode));
 }
 
+_mem_wb::_mem_wb():pc(0),rd(0),alu_out(0),mem_out(0),rs2(0),rs1(0),opcode(0){}
+
 void _mem_wb::pass(Passable *)
 {
 
@@ -281,6 +292,8 @@ std::string _mem_wb::print()
     .append("RS1:").append(std::to_string(this->rs1)).append("\n")
     .append("OPCODE:").append(std::to_string(this->opcode));
 }
+
+_reg::_reg():x{}{}
 
 uint32_t _reg::read(uint32_t i)
 {
