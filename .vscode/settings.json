@@ -58,7 +58,8 @@
     "*.sv": "systemverilog",
     "*.svh": "systemverilog",
     "*.xdc": "tcl",
-    "*.tcl": "tcl"
+    "*.tcl": "tcl",
+    "*.hpp": "cpp"
   },
 
   "[verilog]": {
@@ -92,5 +93,12 @@
     "**/RV.sim/**": true,
     "**/RV.runs/**": true,
     "**/build/**": true
+  },
+  "C_Cpp.files.exclude": {
+    "**/.vscode": true,
+    "**/.vs": true,
+    "**/riscv-tests": true,
+    "RV": true,
+    "build": true
   }
 }

@@ -4,13 +4,16 @@
 #include <string>
 
 #define GPR_CNT 32
-#define MEM_SIZE 8000
 #define OPCODE_MASK ~((~((uint32_t)0))<<7)
 #define U_IMM_MASK (~((uint32_t)0))<<12
 #define RD_MASK (~((uint32_t)0))<<20>>27<<7
 #define NEXT_INSTRUCTION_OFFSET 4
 #define TAKE 1
 #define NO_TAKE 0
+
+const constexpr uint32_t code_cache_size = 1000;
+const constexpr uint32_t data_cache_size = 1000;
+
 
 typedef void (RV32I::*inst)(void);
 
@@ -116,7 +119,7 @@ class RV32I
 {
     public:
 
-    RV32I();
+    RV32I(uint8_t* code, uint8_t* data =nullptr);
 
     friend class RV32I_CTRL;
 
@@ -158,8 +161,8 @@ class RV32I
     ID_EX id_ex[2];
     EX_MEM ex_mem[2];
     MEM_WB mem_wb [2];
-    Memory<MEM_SIZE> code_cache;
-    Memory<MEM_SIZE> data_cache;
+    Memory<code_cache_size> code_cache;
+    Memory<data_cache_size> data_cache;
     inst instruction;
     uint8_t take_branch;
     uint8_t take_prediction;

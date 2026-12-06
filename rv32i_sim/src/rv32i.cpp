@@ -10,7 +10,13 @@ static std::string to_hex(uint32_t val)
     return std::string(buf);
 }
 
-RV32I::RV32I():take_branch(NO_TAKE),take_prediction(0),state_pointer(0){}
+RV32I::RV32I(uint8_t *code, uint8_t *data=nullptr):take_branch(NO_TAKE),take_prediction(0),state_pointer(0)
+,code_cache(code),data_cache(data)
+{
+
+}
+
+
 
 void RV32I::fetch()
 {
@@ -139,17 +145,17 @@ void RV32I::mem()
         switch (this->ex_mem[state_pointer].funct3)
         {
         case 0:
-            this->data_cache.write(address, data);
+            this->data_cache.write(address, (uint8_t)data);
             break;
         case 1:
-            this->data_cache.write(address, data);
-            this->data_cache.write(address + 1, data >> 8);
+            this->data_cache.write(address, (uint8_t)data);
+            this->data_cache.write(address + 1, (uint8_t)(data >> 8));
             break;
         case 2:
-            this->data_cache.write(address, data);
-            this->data_cache.write(address + 1, data >> 8);
-            this->data_cache.write(address + 2, data >> 16);
-            this->data_cache.write(address + 3, data >> 24);
+            this->data_cache.write(address, (uint8_t)data);
+            this->data_cache.write(address + 1, (uint8_t)(data >> 8));
+            this->data_cache.write(address + 2, (uint8_t)(data >> 16));
+            this->data_cache.write(address + 3, (uint8_t)(data >> 24));
             break;
         default:
             break;
