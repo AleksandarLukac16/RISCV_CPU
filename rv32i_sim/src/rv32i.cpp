@@ -10,8 +10,8 @@ static std::string to_hex(uint32_t val)
     return std::string(buf);
 }
 
-RV32I::RV32I(uint8_t *code, uint8_t *data=nullptr):take_branch(NO_TAKE),take_prediction(0),state_pointer(0)
-,code_cache(code),data_cache(data)
+RV32I::RV32I(uint8_t *code, uint8_t *data):code_cache(code),data_cache(data),
+take_branch(NO_TAKE),take_prediction(0),state_pointer(0)
 {
 
 }
@@ -41,47 +41,47 @@ void RV32I::decode()
     case  LUI:
         
         decode_u_type();
-        instruction = RV32I::lui;
+        instruction = &RV32I::lui;
         break;
 
     case  AUIPC:
         decode_u_type();
-        instruction = RV32I::auipc;
+        instruction = &RV32I::auipc;
         break;
 
     case  JAL:
         decode_j_type();
-        instruction = RV32I::jal;
+        instruction = &RV32I::jal;
         break;
 
     case  JALR:
         decode_i_type();
-        instruction = RV32I::jalr;
+        instruction = &RV32I::jalr;
         break;
 
     case  BRANCH:
         decode_b_type();
-        instruction = RV32I::branch;
+        instruction = &RV32I::branch;
 
     case  LOAD:
         decode_i_type();
-        instruction = RV32I::load;
+        instruction = &RV32I::load;
         break;
 
     case  STORE:
         decode_s_type();
-        instruction = RV32I::store;
+        instruction = &RV32I::store;
         break;
 
     case  OP_IMM:
         decode_i_type();
-        instruction = RV32I::op_imm;
+        instruction = &RV32I::op_imm;
 
         break;
 
     case  OP:
         decode_r_type();
-        instruction = RV32I::op;
+        instruction = &RV32I::op;
         break;
 
     case  FENCE:
@@ -92,8 +92,8 @@ void RV32I::decode()
 
     case  SYSTEM:
         
-        std::cout<<"ERROR"<<std::endl;
-        while(1){};
+        std::cout<<"DONE"<<std::endl;
+        exit(0);
         break;
 
     default:
@@ -105,7 +105,7 @@ void RV32I::decode()
 void RV32I::execute()
 {
     //terms given by control unit
-    instruction();
+    (this->*instruction)();
 
     this->id_ex[state_pointer].pass(&this->ex_mem[!state_pointer]);
 }

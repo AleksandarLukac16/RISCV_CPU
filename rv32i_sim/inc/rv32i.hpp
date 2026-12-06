@@ -11,8 +11,10 @@
 #define TAKE 1
 #define NO_TAKE 0
 
-const constexpr uint32_t code_cache_size = 1000;
-const constexpr uint32_t data_cache_size = 1000;
+class RV32I;
+
+const constexpr uint32_t code_cache_size = 10000;
+const constexpr uint32_t data_cache_size = 10000;
 
 
 typedef void (RV32I::*inst)(void);
