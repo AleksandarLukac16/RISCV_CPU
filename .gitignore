@@ -5,14 +5,22 @@ rv32i_sim/rv32i_sim
 *.log
 *.str
 *.pb
+*.wdb
+*.vcd
+*.backup.*
 hs_err_pid*
+vivado_pid*.zip
+webtalk*
+usage_statistics_webtalk.*
 .Xil/
+xsim.dir/
 
-RV/RV.cache/
-RV/RV.hw/
-RV/RV.ip_user_files/
-RV/RV.sim/
-RV/RV.runs/
-RV/RV.gen/
+*.cache/
+*.hw/
+*.runs/
+*.sim/
+*.ip_user_files/
+*.gen/
 
 riscv-tests/
+.vscode/
