@@ -18,6 +18,7 @@ void RV32I_CTRL::start()
         this->core->mem();
         this->core->change_state_pointer();
         this->core->wb();
+        this->core->change_state_pointer();
         
     }
         

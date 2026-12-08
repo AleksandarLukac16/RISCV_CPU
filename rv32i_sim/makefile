@@ -1,12 +1,14 @@
 # rv32i_sim - builds the simulator from src/ (.c and .cpp) and inc/ (headers)
 #   make           build build/release/rv32i_sim
 #   make DEBUG=1   build build/debug/rv32i_sim
+#   make TESTS=1   also build isa_tests/ (riscv-tests rv32ui)
 #   make clean     delete build/
 
 SRC_DIR := src
 INC_DIR := inc
 
 DEBUG ?= 0
+TESTS ?= 0
 
 ifeq ($(DEBUG),1)
 MODE     := debug
@@ -36,9 +38,16 @@ OBJS     := $(C_SRCS:$(SRC_DIR)/%.c=$(BUILD)/%.o) \
 # link with g++ if there is any C++ file, otherwise gcc
 LD := $(if $(CXX_SRCS),$(CXX),$(CC))
 
-.PHONY: all clean
+.PHONY: all clean tests
 
 all: $(TARGET)
+
+ifeq ($(TESTS),1)
+all: tests
+endif
+
+tests:
+	$(MAKE) -C isa_tests
 
 $(TARGET): $(OBJS)
 	$(LD) $^ -o $@

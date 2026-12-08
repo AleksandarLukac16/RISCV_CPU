@@ -63,6 +63,7 @@ void RV32I::decode()
     case  BRANCH:
         decode_b_type();
         instruction = &RV32I::branch;
+        break;
 
     case  LOAD:
         decode_i_type();
@@ -93,8 +94,13 @@ void RV32I::decode()
 
     case  SYSTEM:
         
-        std::cout<<"DONE"<<std::endl;
-        print_data(4096);
+        if(this->gpr.read(3) == 1)
+        {
+            std::cout<<"TEST PASS"<<std::endl<<std::endl;
+        }else 
+        {
+            std::cout<<"TEST FAIL"<<this->gpr.read(3)<<std::endl<<std::endl;
+        }
         exit(0);
         break;
 
