@@ -63,5 +63,6 @@ $(BUILD):
 
 clean:
 	rm -rf build
+	cd isa_tests && rm -rf build
 
 -include $(OBJS:.o=.d)
