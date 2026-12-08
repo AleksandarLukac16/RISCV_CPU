@@ -44,5 +44,6 @@ int main(int argc, char** argv)
 
     RV32I core(image, image);
     RV32I_CTRL ctrl_unit(&core);
+    core.print_data(4096);
     ctrl_unit.start();
 }

@@ -1,19 +1,31 @@
 # rv32i_sim - builds the simulator from src/ (.c and .cpp) and inc/ (headers)
-#   make         build ./rv32i_sim
-#   make clean   delete build/ and ./rv32i_sim
+#   make           build build/release/rv32i_sim
+#   make DEBUG=1   build build/debug/rv32i_sim
+#   make clean     delete build/
 
-TARGET  := rv32i_sim
 SRC_DIR := src
 INC_DIR := inc
-BUILD   := build
+
+DEBUG ?= 0
+
+ifeq ($(DEBUG),1)
+MODE     := debug
+OPTFLAGS := -O0 -g3
+else
+MODE     := release
+OPTFLAGS := -O2
+endif
+
+BUILD  := build/$(MODE)
+TARGET := $(BUILD)/rv32i_sim
 
 CC       := gcc
 CXX      := g++
 # -MMD -MP: also write a .d file listing the headers each source includes,
 #           so a source is rebuilt when one of its headers changes
 CPPFLAGS := -I$(INC_DIR) -MMD -MP
-CFLAGS   := -std=c11   -Wall -Wextra -g
-CXXFLAGS := -std=c++17 -Wall -Wextra -g
+CFLAGS   := -std=c11   -Wall -Wextra $(OPTFLAGS)
+CXXFLAGS := -std=c++17 -Wall -Wextra $(OPTFLAGS)
 
 # src/foo.c -> build/foo.o
 C_SRCS   := $(wildcard $(SRC_DIR)/*.c)
@@ -41,6 +53,6 @@ $(BUILD):
 	mkdir -p $@
 
 clean:
-	rm -rf $(BUILD) $(TARGET)
+	rm -rf build
 
 -include $(OBJS:.o=.d)

@@ -22,16 +22,17 @@ void RV32I::fetch()
 {
     if(take_branch == TAKE)
     {
-        this->pc_if[state_pointer].pc = this->ex_mem[state_pointer].target_pc;
+        this->pc_if.pc = this->ex_mem[state_pointer].target_pc;
         take_branch = NO_TAKE;
     }
 
-    uint32_t pc = this->pc_if[state_pointer].pc;
+    uint32_t pc = this->pc_if.pc;
 
     this->if_id[!state_pointer].ir = this->code_cache.read(pc);
 
-    this->pc_if[!state_pointer].pc = pc + NEXT_INSTRUCTION_OFFSET;
-    this->pc_if[state_pointer].pass(&this->if_id[!state_pointer]);
+    this->pc_if.pass(&this->if_id[!state_pointer]);
+
+    this->pc_if.pc = pc + NEXT_INSTRUCTION_OFFSET;
 }
 
 void RV32I::decode()
@@ -93,6 +94,7 @@ void RV32I::decode()
     case  SYSTEM:
         
         std::cout<<"DONE"<<std::endl;
+        print_data(4096);
         exit(0);
         break;
 
@@ -326,12 +328,17 @@ std::string _reg::print()
 }
 
 
+void RV32I::print_data(uint32_t address)
+{
+    std::cout<<"DATA["<<to_hex(address)<<"]: "<<to_hex(this->data_cache.read(address))<<std::endl;
+}
+
 void RV32I::print_state()
 {
     std::cout<<"PC_IF :\n"
     <<"_______________________\n"
-    <<"State t: "<<this->pc_if[state_pointer].print()<<"\n"
-    <<"State t+1: "<<this->pc_if[!state_pointer].print()<<"\n\n";
+    <<"State t: "<<this->pc_if.print()<<"\n"
+    <<"State t+1: "<<this->pc_if.print()<<"\n\n";
 
     std::cout<<"IF_ID :\n"
     <<"_______________________\n"

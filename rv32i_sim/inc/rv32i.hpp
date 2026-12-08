@@ -132,6 +132,7 @@ class RV32I
     void wb();
     inline void change_state_pointer();
     void print_state();
+    void print_data(uint32_t address);
 
     protected:
 
@@ -158,7 +159,7 @@ class RV32I
     private:
 
     REG_FILE gpr;
-    PC_IF pc_if[2];
+    PC_IF pc_if;
     IF_ID if_id[2];
     ID_EX id_ex[2];
     EX_MEM ex_mem[2];

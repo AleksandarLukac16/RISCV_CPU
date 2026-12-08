@@ -11,17 +11,19 @@ CFLAGS := $(ARCH) -nostdlib -nostartfiles -T $(LD_SCRIPT)
 
 SRCS := $(wildcard $(SRC_DIR)/*.S)
 ELFS := $(SRCS:$(SRC_DIR)/%.S=$(BUILD)/%.elf)
-BINS := $(SRCS:$(SRC_DIR)/%.S=$(BUILD)/%.bin)
+HEXS := $(SRCS:$(SRC_DIR)/%.S=$(BUILD)/%.hex)
 
 .PHONY: all clean
 
-all: $(ELFS) $(BINS)
+all: $(ELFS) $(HEXS)
 
 $(BUILD)/%.elf: $(SRC_DIR)/%.S $(LD_SCRIPT) | $(BUILD)
 	$(CC) $(CFLAGS) $< -o $@
 
-$(BUILD)/%.bin: $(BUILD)/%.elf
-	$(OBJCOPY) -O binary $< $@
+$(BUILD)/%.hex: $(BUILD)/%.elf
+	$(OBJCOPY) -O binary $< $(@:.hex=.bin)
+	hexdump -v -e '1/4 "%08x\n"' $(@:.hex=.bin) > $@
+	rm $(@:.hex=.bin)
 
 $(BUILD):
 	mkdir -p $@
