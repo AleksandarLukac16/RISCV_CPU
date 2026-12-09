@@ -3,9 +3,9 @@
 // Company: 
 // Engineer: 
 // 
-// Create Date: 11/02/2026 05:15:47 PM
+// Create Date: 12/09/2026 03:13:38 PM
 // Design Name: 
-// Module Name: one_bit_adder
+// Module Name: top
 // Project Name: 
 // Target Devices: 
 // Tool Versions: 
@@ -20,17 +20,19 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module one_bit_adder(
-    input a,
-    input b,
-    input cin,
-    output sum,
-    output cout
-    );
+module top;
 
 
-    assign sum = a^b^cin;
-    assign cout = (a&b) | (b&cin) | (a&cin);
+    reg clk;
+
+    initial begin
+        clk = 1'b0;
+        forever begin 
+            clk = ~clk;
+            #5;
+        end
+    end
+   
 
 
 
