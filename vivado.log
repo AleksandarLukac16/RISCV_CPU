@@ -300,3 +300,13 @@ INFO: [Simtcl 6-16] Simulation closed
 close [ open /home/aco/RISC-V/rv32i_hw/rtl/register.v w ]
 add_files /home/aco/RISC-V/rv32i_hw/rtl/register.v
 update_compile_order -fileset sources_1
+file mkdir /home/aco/RISC-V/RV/RV.srcs/sources_1/new
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/register_file/register_file.v w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/register_file/register_file.v
+update_compile_order -fileset sources_1
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/constants.vh w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/constants.vh
+update_compile_order -fileset sources_1
+update_compile_order -fileset sources_1
+update_compile_order -fileset sources_1
+update_compile_order -fileset sources_1

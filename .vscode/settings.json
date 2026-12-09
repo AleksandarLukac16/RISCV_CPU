@@ -31,19 +31,18 @@
   //
   // NOTE: -y requires filename == module name (one_bit_adder -> one_bit_adder.v).
   // Vivado's "Add Sources" does this by default; keep it that way.
-  "verilog.linting.iverilog.arguments": "-g2012 -Wall -y RV/RV.srcs/sources_1/new -y RV/RV.srcs/sources_1/imports -y RV/RV.srcs/sim_1/new -y RV/RV.srcs/sim_1/imports",
+  "verilog.linting.iverilog.arguments": "-g2012 -Wall -Y .v -Y .sv -y rv32i_hw/rtl -y rv32i_hw/rtl/building_blocks -y rv32i_hw/rtl/register_file -y rv32i_hw/tb",
 
   // `include search path. Kept here rather than as -I in the arguments string
   // because the extension resolves these entries to absolute paths against the
   // workspace folder, so they survive any cwd change.
   "verilog.linting.iverilog.includePath": [
-    "RV/RV.srcs/sources_1/new",
-    "RV/RV.srcs/sim_1/new"
+    "rv32i_hw/rtl"
   ],
 
   // Same include/library setup for the Vivado parser, used by the
   // "Vivado: syntax check current file (xvlog)" task.
-  "verilog.linting.xvlog.arguments": "-i RV/RV.srcs/sources_1/new -i RV/RV.srcs/sim_1/new",
+  "verilog.linting.xvlog.arguments": "-i rv32i_hw/rtl",
 
   // Go-to-definition and hover are currently DEAD: the extension log shows
   // "Tool failed to start ctags: ENOENT" -- ctags is not installed. Fix with:

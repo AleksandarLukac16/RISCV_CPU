@@ -19,9 +19,11 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
+`include "constants.vh"
+
 
 module register#(
-    parameter WIDTH = 32
+    parameter int WIDTH = `WIDTH
 )(
     input clk , 
     input rst_n ,
