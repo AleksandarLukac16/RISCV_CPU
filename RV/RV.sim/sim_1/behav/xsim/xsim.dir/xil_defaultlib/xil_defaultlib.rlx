@@ -3,4 +3,7 @@
 Nov 14 2025
 12:36:23
 /home/aco/RISC-V/RV/RV.sim/sim_1/behav/xsim/glbl.v,1756381829,verilog,,,,glbl,,,,,,,,
-/home/aco/RISC-V/rv32i_hw/tb/top.v,1796825909,verilog,,,,top,,,../../../../../../tools/Xilinx/2025.2/data/rsb/busdef,,,,,
+/home/aco/RISC-V/rv32i_hw/rtl/building_blocks/register.v,1796925789,verilog,,/home/aco/RISC-V/rv32i_hw/rtl/register_file/register_file.v,/home/aco/RISC-V/rv32i_hw/rtl/constants.vh,register,,,../../../../../../tools/Xilinx/2025.2/data/rsb/busdef;../../../../../rv32i_hw/rtl,,,,,
+/home/aco/RISC-V/rv32i_hw/rtl/constants.vh,1796833521,verilog,,,,,,,,,,,,
+/home/aco/RISC-V/rv32i_hw/rtl/register_file/register_file.v,1796925807,verilog,,/home/aco/RISC-V/rv32i_hw/tb/register_file/register_file_tb.v,/home/aco/RISC-V/rv32i_hw/rtl/constants.vh,register_file,,,../../../../../../tools/Xilinx/2025.2/data/rsb/busdef;../../../../../rv32i_hw/rtl,,,,,
+/home/aco/RISC-V/rv32i_hw/tb/register_file/register_file_tb.v,1796935586,verilog,,,,register_file_tb,,,../../../../../../tools/Xilinx/2025.2/data/rsb/busdef;../../../../../rv32i_hw/rtl,,,,,

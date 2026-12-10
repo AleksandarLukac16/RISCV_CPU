@@ -22,6 +22,9 @@ xsim.dir/
 *.ip_user_files/
 *.gen/
 
+RV/*
+!RV/RV.xpr
+
 riscv-tests/
 .vscode/
 __pycache__/

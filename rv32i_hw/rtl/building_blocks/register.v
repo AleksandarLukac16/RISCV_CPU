@@ -23,7 +23,7 @@
 
 
 module register#(
-    parameter int WIDTH = `WIDTH
+    parameter integer WIDTH = `WIDTH
 )(
     input clk , 
     input rst_n ,

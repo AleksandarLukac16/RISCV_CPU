@@ -1,2 +1,8 @@
-INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/tb/top.v" into library xil_defaultlib
-INFO: [VRFC 10-311] analyzing module top
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/rtl/building_blocks/register.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module register
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/rtl/register_file/register_file.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module register_file
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/tb/register_file/register_file_tb.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module register_file_tb
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/RV/RV.sim/sim_1/behav/xsim/glbl.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module glbl

@@ -1,2 +1,100 @@
 Time resolution is 1 ps
-INFO: xsimkernel Simulation Memory Usage: 283744 KB (Peak: 341276 KB), Simulation CPU Usage: 700 ms
+data output rs1 00000000
+data output rs2 00000000
+Both in same time 00000000 , 00000000
+we now 0
+Both in same time 00000000 , 00000000
+Iterator           0
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           1
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           2
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           3
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           4
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           5
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           6
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           7
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           8
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator           9
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator          10
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator          11
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator          12
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator          13
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator          14
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff
+we now 0
+Both in same time ffffffff , ffffffff
+Iterator          15
+data output rs1 ffffffff
+data output rs2 ffffffff
+Both in same time ffffffff , ffffffff

@@ -22,8 +22,8 @@
 
 module register_file#
 (
-    localparam int ADDR_WIDTH = `REG_ADDR ,
-    localparam int DATA_WIDTH = `WIDTH
+    localparam integer ADDR_WIDTH = `REG_ADDR ,
+    localparam integer DATA_WIDTH = `WIDTH
 )(
     input clk,
     input rst_n,
