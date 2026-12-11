@@ -301,3 +301,9 @@ Both in same time ffffffff , ffffffff
 INFO: [USF-XSim-96] XSim completed. Design snapshot 'register_file_tb_behav' loaded.
 INFO: [USF-XSim-97] XSim simulation ran for 1000ns
 launch_simulation: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 10145.422 ; gain = 86.164 ; free physical = 6115 ; free virtual = 13985
+close_sim
+INFO: xsimkernel Simulation Memory Usage: 284364 KB (Peak: 341376 KB), Simulation CPU Usage: 690 ms
+INFO: [Simtcl 6-16] Simulation closed
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/BRAMmemory.v w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/BRAMmemory.v
+update_compile_order -fileset sources_1

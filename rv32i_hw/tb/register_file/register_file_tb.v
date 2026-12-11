@@ -96,9 +96,6 @@ module register_file_tb;
 
             end
 
-
-
-
             $display("Iterator %d" , i);
 
 

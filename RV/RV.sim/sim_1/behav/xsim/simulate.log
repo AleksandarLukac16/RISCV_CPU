@@ -98,3 +98,4 @@ Iterator          15
 data output rs1 ffffffff
 data output rs2 ffffffff
 Both in same time ffffffff , ffffffff
+INFO: xsimkernel Simulation Memory Usage: 284364 KB (Peak: 341376 KB), Simulation CPU Usage: 690 ms

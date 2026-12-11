@@ -31,3 +31,7 @@ add_files {/home/aco/RISC-V/rv32i_hw/rtl/building_blocks/register.v /home/aco/RI
 update_compile_order -fileset sources_1
 launch_simulation
 source register_file_tb.tcl
+close_sim
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/BRAMmemory.v w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/BRAMmemory.v
+update_compile_order -fileset sources_1
