@@ -39,9 +39,9 @@ module BRAMmemory#(
     input weB
     );
 
-    localparam [1:0] BYTE = 3'b00;
-    localparam [1:0] WORD = 3'b01;
-    localparam [1:0] DWORD = 3'b10;
+    localparam [2:0] BYTE = 3'b000;
+    localparam [2:0] WORD = 3'b001;
+    localparam [2:0] DWORD = 3'b010;
 
     reg enableA ;
     reg enableB ;
