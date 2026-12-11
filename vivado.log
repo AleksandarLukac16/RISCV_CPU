@@ -307,3 +307,5 @@ INFO: [Simtcl 6-16] Simulation closed
 close [ open /home/aco/RISC-V/rv32i_hw/rtl/BRAMmemory.v w ]
 add_files /home/aco/RISC-V/rv32i_hw/rtl/BRAMmemory.v
 update_compile_order -fileset sources_1
+WARNING: [filemgmt 56-315] Source scanning failed during design analysis. To get more details run synthesis or simulation and check the log.
+WARNING: [filemgmt 56-315] Source scanning failed during design analysis. To get more details run synthesis or simulation and check the log.

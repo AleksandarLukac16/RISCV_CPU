@@ -22,9 +22,9 @@
 `include "constants.vh"
 
 module BRAMmemory#(
-    localparam integer ADR = `WIDTH,
-    localparam integer MEM_DEPTH = 1023
-    
+    parameter integer MEM_DEPTH = 1023,
+    localparam integer ADDR_WIDTH = $clog2(MEM_DEPTH + 1)
+
 )(
     input clk,
     input [`WIDTH-1:0] address_portA,
@@ -43,18 +43,23 @@ module BRAMmemory#(
     localparam [1:0] WORD = 3'b01;
     localparam [1:0] DWORD = 3'b10;
 
-    reg enableA = 1'b1;
-    reg enableB = 1'b1;
+    reg enableA ;
+    reg enableB ;
 
     reg [`WIDTH-1:0] memory [MEM_DEPTH:0]; 
    
     always@(posedge clk)begin 
         //port A
-            write_to_mem(
-                enableA,
-                modeA,
-                address_portA,
-                data_inA);
+
+            if(enableA) begin
+                if(modeA == BYTE) memory[address_portA[ADDR_WIDTH+1:2]][address_portA[1:0]*8+:8] <= data_inA[7:0];
+                else if(modeA == WORD) memory[address_portA[ADDR_WIDTH+1:2]][address_portA[1:0]*8+:16] <= data_inA[15:0];
+                else if(modeA == DWORD) memory[address_portA[ADDR_WIDTH+1:2]][31:0] <= data_inA[31:0];
+                
+            end 
+            else begin 
+                data_outA <= memory[address_portA[ADDR_WIDTH+1:2]];
+            end
     end
 
     always@(*)begin 
@@ -65,36 +70,31 @@ module BRAMmemory#(
 
     always@(posedge clk) begin 
         //port B
-        write_to_mem(
-            enableB,
-            modeB,
-            address_portB,
-            data_inB
-        );
+
+        if(enableB) begin
+
+            if(modeB == BYTE) memory[address_portB[ADDR_WIDTH+1:2]][address_portB[1:0]*8+:8] <= data_inB[7:0];
+            else if(modeB == WORD) memory[address_portB[ADDR_WIDTH+1:2]][address_portB[1:0]*8+:16] <= data_inB[15:0];
+            else if(modeB == DWORD) memory[address_portB[ADDR_WIDTH+1:2]][31:0] <= data_inB[31:0];
+                
+        end 
+        else begin 
+            data_outB <= memory[address_portB[ADDR_WIDTH+1:2]];
+        end 
     end
 
 
     always@(*)begin 
         enableB = weB;
-        if((address_portA[`WIDTH-1:2] == address_portB[`WIDTH-1:2] ) && weA && weB )begin // need to fix this addresses
+        if((address_portA[ADDR_WIDTH+1:2] == address_portB[ADDR_WIDTH+1:2] ) && weA && weB )begin
             enableB = 1'b0;
         end
     end
 
 
-task write_to_mem(
-    input enable , 
-    input [2:0] mode ,
-    input [`WIDTH-1:0] address,
-    input [`WIDTH-1:0] data);
 
-            if(enable)begin 
-                if(mode == BYTE) memory[address][7:0] <= data[7:0];
-                else if(mode == WORD) memory[address][15:0] <= data[15:0];
-                else if(mode == DWORD) memory[address][31:0] <= data[31:0];
-            end
 
- endtask
+
 
 
 endmodule
