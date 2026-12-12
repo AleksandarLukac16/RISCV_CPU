@@ -49,7 +49,7 @@ module ALU(
             SUB:    result = srcA - srcB;
             SLL:    result = srcA << srcB[4:0];
             SLT:    result = ($signed (srcA) < $signed(srcB)) ? 1 : 0 ;
-            SLTU:   result = srcA < srcB ? 1 : 0 ;
+            SLTU:   result = srcA < srcB ? 1 : 0;
             XOR:    result = srcA ^ srcB;
             SRL:    result = srcA >> srcB[4:0];
             SRA:    result = $signed(srcA) >>> srcB[4:0];

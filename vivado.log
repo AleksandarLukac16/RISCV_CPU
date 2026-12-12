@@ -312,3 +312,6 @@ WARNING: [filemgmt 56-315] Source scanning failed during design analysis. To get
 close [ open /home/aco/RISC-V/rv32i_hw/rtl/ALU.v w ]
 add_files /home/aco/RISC-V/rv32i_hw/rtl/ALU.v
 update_compile_order -fileset sources_1
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/SignExtend.v w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/SignExtend.v
+update_compile_order -fileset sources_1
