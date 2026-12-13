@@ -41,3 +41,14 @@ update_compile_order -fileset sources_1
 close [ open /home/aco/RISC-V/rv32i_hw/rtl/SignExtend.v w ]
 add_files /home/aco/RISC-V/rv32i_hw/rtl/SignExtend.v
 update_compile_order -fileset sources_1
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/building_blocks/MUX.v w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/building_blocks/MUX.v
+update_compile_order -fileset sources_1
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/building_blocks/Adder.v w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/building_blocks/Adder.v
+update_compile_order -fileset sources_1
+add_files -norecurse /home/aco/RISC-V/rv32i_hw/rtl/register_file.v
+update_compile_order -fileset sources_1
+close [ open /home/aco/RISC-V/rv32i_hw/rtl/ControlUnit.v w ]
+add_files /home/aco/RISC-V/rv32i_hw/rtl/ControlUnit.v
+update_compile_order -fileset sources_1

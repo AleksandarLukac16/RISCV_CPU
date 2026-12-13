@@ -31,16 +31,16 @@ module ALU(
     output zero
     );
 
-    localparam [3:0] ADD  = 4'b0000;
-    localparam [3:0] SUB  = 4'b0001;
-    localparam [3:0] SLL  = 4'b0010;
-    localparam [3:0] SLT  = 4'b0011;
-    localparam [3:0] SLTU = 4'b0100;
-    localparam [3:0] XOR  = 4'b0101;
-    localparam [3:0] SRL  = 4'b0110;
-    localparam [3:0] SRA  = 4'b0111;
-    localparam [3:0] OR   = 4'b1000;
-    localparam [3:0] AND  = 4'b1001;
+    localparam [3:0] ADD  = `ADD;
+    localparam [3:0] SUB  = `SUB;
+    localparam [3:0] SLL  = `SLL;
+    localparam [3:0] SLT  = `SLT;
+    localparam [3:0] SLTU = `SLTU;
+    localparam [3:0] XOR  = `XOR;
+    localparam [3:0] SRL  = `SRL;
+    localparam [3:0] SRA  = `SRA;
+    localparam [3:0] OR   = `OR;
+    localparam [3:0] AND  = `AND;
 
 
     always@(*)begin
