@@ -58,26 +58,77 @@ module ControlUnit(
     localparam [3:0] AND  = `AND;
 
 
-    localparam [2:0] ARITHMETIC = 3'b000;
+    localparam [2:0] ARITHMETIC  = 3'b000;
+    localparam [2:0] SHIFT_LEFT  = 3'b001;
+    localparam [2:0] SET_LESS    = 3'b010;
+    localparam [2:0] SET_LESS_U  = 3'b011;
+    localparam [2:0] LOGIC_XOR   = 3'b100;
+    localparam [2:0] SHIFT_RIGHT = 3'b101;
+    localparam [2:0] LOGIC_OR    = 3'b110;
+    localparam [2:0] LOGIC_AND   = 3'b111;
 
 
     always @(*) begin
         
         case (opcode)
-            ALU_OPS:begin 
+            ALU_OPS , ALU_IOPS:begin 
+                if(opcode == ALU_OPS)begin 
+
+                    //here i drive muxes for ALU_OPS
+
+                end
+                else begin 
+                    //here i drive muxes for ALU_IOPS
+                end
                 case (func3)
                     ARITHMETIC:
-                        if(func7 == 7'b0000000 )begin 
+                        if(opcode == ALU_IOPS)begin 
                             ALUCtrl = ADD;
-                            // here i drive mux-es 
                         end 
-                        else if(func7 == 7'b0100000)begin 
-                            ALUCtrl = SUB;
-                            // here i drive mux-es
+                        else begin 
+                            if(func7 == 7'b0000000)begin 
+                                ALUCtrl = ADD;
+                            end 
+                            else if(func7 == 7'b0100000)begin 
+                                ALUCtrl = SUB;
+                            end
                         end
+
+                    SHIFT_LEFT: begin
+                        ALUCtrl = SLL;
+                        
+                    end
+                    SET_LESS: begin
+                        ALUCtrl = SLT;
+                        
+                    end
+                    SET_LESS_U: begin
+                        ALUCtrl = SLTU;
+                        
+                    end
+                    LOGIC_XOR: begin
+                        ALUCtrl = XOR;
+                        
+                    end
+                    SHIFT_RIGHT:
+                        if(func7 == 7'b0000000)begin
+                            ALUCtrl = SRL;
+                            
+                        end
+                        else if(func7 == 7'b0100000)begin
+                            ALUCtrl = SRA;
+                            
+                        end
+                    LOGIC_OR: begin
+                        ALUCtrl = OR;
+                        
+                    end
+                    LOGIC_AND: begin
+                        ALUCtrl = AND;
+                        
+                    end
                 endcase
             end
-            ALU_IOPS:
             LUI:
             AUIPC:
             LOAD:

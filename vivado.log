@@ -326,3 +326,5 @@ update_compile_order -fileset sources_1
 close [ open /home/aco/RISC-V/rv32i_hw/rtl/ControlUnit.v w ]
 add_files /home/aco/RISC-V/rv32i_hw/rtl/ControlUnit.v
 update_compile_order -fileset sources_1
+exit
+INFO: [Common 17-206] Exiting Vivado at Mon Dec 14 14:16:08 2026...
