@@ -52,7 +52,7 @@ module ALU(
             SLTU:   result = srcA < srcB ? 1 : 0;
             XOR:    result = srcA ^ srcB;
             SRL:    result = srcA >> srcB[4:0];
-            SRA:    result = $signed(srcA) >>> srcB[4:0];
+            SRA:    result = $signed(srcA) >>> srcB[4:0];   
             OR:     result = srcA | srcB;
             AND:    result = srcA & srcB;
             default: result = {`WIDTH{1'b0}};

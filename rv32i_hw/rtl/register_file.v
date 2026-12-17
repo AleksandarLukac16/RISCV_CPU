@@ -28,9 +28,9 @@ module register_file#
     input clk,
     input rst_n,
     input we,
-    input [ADDR_WIDTH-1:0] addr_rs1,
-    input [ADDR_WIDTH-1:0] addr_rs2,
-    input [ADDR_WIDTH-1:0] addr_rd,
+    input [ADDR_WIDTH-1:0] rs1,
+    input [ADDR_WIDTH-1:0] rs2,
+    input [ADDR_WIDTH-1:0] rd,
     output wire [DATA_WIDTH-1:0] data_rs1,
     output wire [DATA_WIDTH-1:0] data_rs2,
     input [DATA_WIDTH-1:0] data_rd 
@@ -56,9 +56,9 @@ module register_file#
     endgenerate
 
     assign data[0] = 32'b0;
-    assign what_reg = decode(we,addr_rd);
-    assign data_rs1 = data[addr_rs1];
-    assign data_rs2 = data[addr_rs2];
+    assign what_reg = decode(we,rd);
+    assign data_rs1 = data[rs1];
+    assign data_rs2 = data[rs2];
 
 
 function [DATA_WIDTH-1:0] decode(

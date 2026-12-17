@@ -39,31 +39,51 @@ module BRAMmemory#(
     input weB
     );
 
-    localparam [2:0] BYTE = 3'b000;
-    localparam [2:0] WORD = 3'b001;
+    localparam [2:0] BYTE_S = 3'b000;
+    localparam [2:0] WORD_S = 3'b001;
     localparam [2:0] DWORD = 3'b010;
+    localparam [2:0] BYTE_U = 3'b100;
+    localparam [2:0] WORD_U = 3'b101;
 
     reg enableA ;
     reg enableB ;
 
     reg [`WIDTH-1:0] memory [MEM_DEPTH:0]; 
+
+    wire [ADDR_WIDTH+1:2] portA_addr = address_portA[ADDR_WIDTH+1:2];
+    wire [ADDR_WIDTH+1:2] portB_addr = address_portB[ADDR_WIDTH+1:2];
+    reg [`WIDTH-1:0] outA;
+    reg [`WIDTH-1:0] outB;
+
+    wire [7:0]  byteA = outA[address_portA[1:0]*8+:8];
+    wire [15:0] halfA = outA[address_portA[1]*16+:16];
+    wire [7:0]  byteB = outB[address_portB[1:0]*8+:8];
+    wire [15:0] halfB = outB[address_portB[1]*16+:16];
    
     always@(posedge clk)begin 
         //port A
 
             if(enableA) begin
-                if(modeA == BYTE) memory[address_portA[ADDR_WIDTH+1:2]][address_portA[1:0]*8+:8] <= data_inA[7:0];
-                else if(modeA == WORD) memory[address_portA[ADDR_WIDTH+1:2]][address_portA[1:0]*8+:16] <= data_inA[15:0];
-                else if(modeA == DWORD) memory[address_portA[ADDR_WIDTH+1:2]][31:0] <= data_inA[31:0];
+                if(modeA == BYTE_S || modeA == BYTE_U) 
+                    memory[portA_addr][address_portA[1:0]*8+:8] <= data_inA[7:0];
+                else if(modeA == WORD_S || modeA ==WORD_U) 
+                    memory[portA_addr][address_portA[1:0]*8+:16] <= data_inA[15:0];
+                else 
+                    memory[portA_addr][31:0] <= data_inA[31:0];
                 
             end 
             else begin 
-                data_outA <= memory[address_portA[ADDR_WIDTH+1:2]];
+                outA <= memory[portA_addr];
             end
     end
 
     always@(*)begin 
         enableA = weA;
+        data_outA = outA;
+        if(modeA == BYTE_S) data_outA = {{24{byteA[7]}},byteA};
+        if(modeA == WORD_S) data_outA = {{16{halfA[15]}},halfA};
+        if(modeA == BYTE_U) data_outA = {24'b0,byteA};
+        if(modeA == WORD_U) data_outA = {16'b0,halfA};
     end
 
 /////////////////////////////////////////////////////////////
@@ -73,22 +93,33 @@ module BRAMmemory#(
 
         if(enableB) begin
 
-            if(modeB == BYTE) memory[address_portB[ADDR_WIDTH+1:2]][address_portB[1:0]*8+:8] <= data_inB[7:0];
-            else if(modeB == WORD) memory[address_portB[ADDR_WIDTH+1:2]][address_portB[1:0]*8+:16] <= data_inB[15:0];
-            else if(modeB == DWORD) memory[address_portB[ADDR_WIDTH+1:2]][31:0] <= data_inB[31:0];
+            if(modeB == BYTE_S || modeB == BYTE_U) 
+                memory[portB_addr][address_portB[1:0]*8+:8] <= data_inB[7:0];
+            else if(modeB == WORD_S || modeB == WORD_U) 
+                memory[portB_addr][address_portB[1:0]*8+:16] <= data_inB[15:0];
+            else 
+                memory[portB_addr][31:0] <= data_inB[31:0];
                 
         end 
         else begin 
-            data_outB <= memory[address_portB[ADDR_WIDTH+1:2]];
+            outB <= memory[portB_addr];
         end 
     end
 
 
     always@(*)begin 
         enableB = weB;
-        if((address_portA[ADDR_WIDTH+1:2] == address_portB[ADDR_WIDTH+1:2] ) && weA && weB )begin
+        if((portA_addr == portB_addr ) && weA && weB )begin
             enableB = 1'b0;
         end
+    end
+
+    always@(*)begin
+        data_outB = outB;
+        if(modeB == BYTE_S) data_outB = {{24{byteB[7]}},byteB};
+        if(modeB == WORD_S) data_outB = {{16{halfB[15]}},halfB};
+        if(modeB == BYTE_U) data_outB = {24'b0,byteB};
+        if(modeB == WORD_U) data_outB = {16'b0,halfB};
     end
 
 
