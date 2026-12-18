@@ -18,3 +18,9 @@
 `define SRA  4'b0111;
 `define OR   4'b1000;
 `define AND  4'b1001;
+
+`define BYTE_S  3'b000;
+`define WORD_S  3'b001;
+`define DWORD   3'b010;
+`define BYTE_U  3'b100;
+`define WORD_U  3'b101;

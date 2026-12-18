@@ -24,17 +24,23 @@
 
 module ControlUnit(
 
+    input           clk,
     input [6:0]     opcode,
     input [14:12]   func3,
     input [31:25]   func7,
     input           zero,
-    output          pcSel,
-    output [1:0]    resultSel,
-    output          memWrite,
-    output [3:0]    ALUCtrl,
-    output          ALUsrc1,
-    output          ALUsrc2,
-    output [2:0]    immCrtl
+    input           rst_n,
+    output [2:0]    instr_mem_mode,
+    output          mem_write,
+    output reg      pc_rst_n,
+    output          reg_file_rst_n,
+    output          reg_write,
+    output [3:0]    alu_ctrl,
+    output [2:0]    sign_extend_crtl,
+    output          pc_mux,
+    output          rs1_mux,
+    output          rs2_mux,
+    output [2:0]    result_mux
     );
 
     localparam ALU_OPS = 7'b0110011;
@@ -67,6 +73,50 @@ module ControlUnit(
     localparam [2:0] LOGIC_OR    = 3'b110;
     localparam [2:0] LOGIC_AND   = 3'b111;
 
+    
+
+    localparam [1:0] FETCH      = 2'b00;
+    localparam [1:0] EXECUTE    = 2'b01;
+    localparam [1:0] WRITEBACK  = 2'b10;
+
+    assign pc_rst_n = rst_n;
+    assign reg_file_rst_n = rst_n;
+
+    reg [1:0] state = FETCH;
+    
+
+
+    always@(posedge clk , negedge rst_n)begin 
+        
+
+        if (!rst_n)begin 
+            state= FETCH;
+        end
+        else begin 
+            
+
+            case (state)
+                FETCH:
+                    begin 
+                       instr_mem_mode <= `WORD_U;
+                       state <= EXECUTE; 
+                    end 
+                EXECUTE: begin 
+                        
+                    end
+                default: 
+            endcase
+        end
+
+
+        
+    end
+
+
+
+
+
+
 
     always @(*) begin
         
@@ -83,48 +133,48 @@ module ControlUnit(
                 case (func3)
                     ARITHMETIC:
                         if(opcode == ALU_IOPS)begin 
-                            ALUCtrl = ADD;
+                            alu_ctrl = ADD;
                         end 
                         else begin 
                             if(func7 == 7'b0000000)begin 
-                                ALUCtrl = ADD;
+                                alu_ctrl = ADD;
                             end 
                             else if(func7 == 7'b0100000)begin 
-                                ALUCtrl = SUB;
+                                alu_ctrl = SUB;
                             end
                         end
 
                     SHIFT_LEFT: begin
-                        ALUCtrl = SLL;
+                        alu_ctrl = SLL;
                         
                     end
                     SET_LESS: begin
-                        ALUCtrl = SLT;
+                        alu_ctrl = SLT;
                         
                     end
                     SET_LESS_U: begin
-                        ALUCtrl = SLTU;
+                        alu_ctrl = SLTU;
                         
                     end
                     LOGIC_XOR: begin
-                        ALUCtrl = XOR;
+                        alu_ctrl = XOR;
                         
                     end
                     SHIFT_RIGHT:
                         if(func7 == 7'b0000000)begin
-                            ALUCtrl = SRL;
+                            alu_ctrl = SRL;
                             
                         end
                         else if(func7 == 7'b0100000)begin
-                            ALUCtrl = SRA;
+                            alu_ctrl = SRA;
                             
                         end
                     LOGIC_OR: begin
-                        ALUCtrl = OR;
+                        alu_ctrl = OR;
                         
                     end
                     LOGIC_AND: begin
-                        ALUCtrl = AND;
+                        alu_ctrl = AND;
                         
                     end
                 endcase
