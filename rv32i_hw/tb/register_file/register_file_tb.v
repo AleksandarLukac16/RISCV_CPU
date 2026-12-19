@@ -40,9 +40,9 @@ module register_file_tb;
     register_file refile(
             .clk(clk),
             .rst_n(rst_n),
-            .addr_rs1(adr1),
-            .addr_rs2(adr2),
-            .addr_rd(adr_rd),
+            .rs1(adr1),
+            .rs2(adr2),
+            .rd(adr_rd),
             .data_rs1(data_out_rs1),
             .data_rs2(data_out_rs2),
             .data_rd(data_in),
