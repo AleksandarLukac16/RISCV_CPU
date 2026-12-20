@@ -48,9 +48,9 @@
     {
       "label": "Vivado: open RV project",
       "type": "shell",
-      "command": "/home/aco/tools/Xilinx/2025.2/Vivado/bin/vivado RV.xpr",
+      "command": "if [ -f RV/RV.xpr ]; then cd RV && /home/aco/tools/Xilinx/2025.2/Vivado/bin/vivado RV.xpr; else mkdir -p build/vivado && cd build/vivado && /home/aco/tools/Xilinx/2025.2/Vivado/bin/vivado; fi",
       "options": {
-        "cwd": "${workspaceFolder}/RV",
+        "cwd": "${workspaceFolder}",
         "env": { "LIBRARY_PATH": "/usr/lib/x86_64-linux-gnu" }
       },
       "problemMatcher": [],
