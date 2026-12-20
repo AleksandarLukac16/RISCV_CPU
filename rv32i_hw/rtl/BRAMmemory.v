@@ -22,7 +22,8 @@
 `include "constants.vh"
 
 module BRAMmemory#(
-    parameter integer MEM_DEPTH = 1023,
+    parameter integer MEM_DEPTH = 2047,
+    parameter INIT_FILE = "",
     localparam integer ADDR_WIDTH = $clog2(MEM_DEPTH + 1)
 
 )(
@@ -48,7 +49,11 @@ module BRAMmemory#(
     reg enableA ;
     reg enableB ;
 
-    reg [`WIDTH-1:0] memory [MEM_DEPTH:0]; 
+    reg [`WIDTH-1:0] memory [MEM_DEPTH:0];
+
+    initial begin
+        if(INIT_FILE != "") $readmemh(INIT_FILE, memory);
+    end
 
     wire [ADDR_WIDTH+1:2] portA_addr = address_portA[ADDR_WIDTH+1:2];
     wire [ADDR_WIDTH+1:2] portB_addr = address_portB[ADDR_WIDTH+1:2];

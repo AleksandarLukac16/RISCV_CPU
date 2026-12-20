@@ -39,6 +39,8 @@ module ControlUnit(
     output reg [3:0]    alu_ctrl, //--------
     output reg [2:0]    sign_extend_crtl,//---------
     output reg          pc_mux,//----------
+    output reg          pc_write,
+    output reg          halt,
     output reg          jalr_mux,//--------
     output reg          rs1_mux,//----------
     output reg          rs2_mux,//-----------
@@ -54,6 +56,7 @@ module ControlUnit(
     localparam BRANCH = 7'b1100011;
     localparam JAL  =7'b1101111;
     localparam JALR = 7'b1100111;
+    localparam SYSTEM = 7'b1110011;
     
 
     localparam [3:0] ADD  = `ADD;
@@ -76,6 +79,13 @@ module ControlUnit(
     localparam [2:0] SHIFT_RIGHT = 3'b101;
     localparam [2:0] LOGIC_OR    = 3'b110;
     localparam [2:0] LOGIC_AND   = 3'b111;
+
+    localparam [2:0] BEQ  = 3'b000;
+    localparam [2:0] BNE  = 3'b001;
+    localparam [2:0] BLT  = 3'b100;
+    localparam [2:0] BGE  = 3'b101;
+    localparam [2:0] BLTU = 3'b110;
+    localparam [2:0] BGEU = 3'b111;
 
     
 
@@ -118,9 +128,22 @@ module ControlUnit(
     
 
     always @(*) begin
-        
+
+        data_mem_write   = 1'b0;
+        reg_file_write   = 1'b0;
+        alu_ctrl         = ADD;
+        sign_extend_crtl = `TYPE_I;
+        pc_mux           = 1'b0;
+        pc_write         = 1'b0;
+        halt             = 1'b0;
+        jalr_mux         = 1'b0;
+        rs1_mux          = `MUX1_RS1;
+        rs2_mux          = `MUX2_RS2;
+        result_mux       = `MUX3_ALUOUT;
 
         if (state == EXECUTE)begin
+
+            pc_write = 1'b1;
 
             case (opcode)
                 ALU_OPS , ALU_IOPS:begin
@@ -170,18 +193,101 @@ module ControlUnit(
                         end
                     endcase
                 end
-                LUI:;
-                AUIPC:;
-                LOAD:;
-                STORE:;
-                BRANCH:; 
-                JAL:;
-                JALR:;
+                LUI:begin
+                    reg_file_write = 1'b1;
+                    sign_extend_crtl = `TYPE_U;
+                    result_mux = `MUX3_SIGNEX;
+                end
+                AUIPC:begin
+                    reg_file_write = 1'b1;
+                    sign_extend_crtl = `TYPE_U;
+                    rs1_mux = `MUX1_PC;
+                    rs2_mux = `MUX2_SIGNEX;
+                    alu_ctrl = ADD;
+                    result_mux = `MUX3_ALUOUT;
+                end
+                LOAD:begin
+                    sign_extend_crtl = `TYPE_I;
+                    rs1_mux = `MUX1_RS1;
+                    rs2_mux = `MUX2_SIGNEX;
+                    alu_ctrl = ADD;
+                    result_mux = `MUX3_MEM;
+                end
+                STORE:begin
+                    data_mem_write = 1'b1;
+                    sign_extend_crtl = `TYPE_S;
+                    rs1_mux = `MUX1_RS1;
+                    rs2_mux = `MUX2_SIGNEX;
+                    alu_ctrl = ADD;
+                end
+                BRANCH:begin
+                    sign_extend_crtl = `TYPE_B;
+                    rs1_mux = `MUX1_RS1;
+                    rs2_mux = `MUX2_RS2;
+                    case (func3)
+                        BEQ:begin
+                            alu_ctrl = SUB;
+                            pc_mux = zero;
+                        end
+                        BNE:begin
+                            alu_ctrl = SUB;
+                            pc_mux = !zero;
+                        end
+                        BLT:begin
+                            alu_ctrl = SLT;
+                            pc_mux = !zero;
+                        end
+                        BGE:begin
+                            alu_ctrl = SLT;
+                            pc_mux = zero;
+                        end
+                        BLTU:begin
+                            alu_ctrl = SLTU;
+                            pc_mux = !zero;
+                        end
+                        BGEU:begin
+                            alu_ctrl = SLTU;
+                            pc_mux = zero;
+                        end
+                        default: ;
+                    endcase
+                end
+                JAL:begin
+                    reg_file_write = 1'b1;
+                    sign_extend_crtl = `TYPE_J;
+                    rs1_mux = `MUX1_PC;
+                    rs2_mux = `MUX2_SIGNEX;
+                    alu_ctrl = ADD;
+                    result_mux = `MUX3_PC4;
+                    pc_mux = 1'b1;
+                end
+                JALR:begin
+                    reg_file_write = 1'b1;
+                    sign_extend_crtl = `TYPE_I;
+                    rs1_mux = `MUX1_RS1;
+                    rs2_mux = `MUX2_SIGNEX;
+                    alu_ctrl = ADD;
+                    result_mux = `MUX3_PC4;
+                    pc_mux = 1'b1;
+                    jalr_mux = 1'b1;
+                end
+                SYSTEM:begin
+                    if(func3 == 3'b000) begin
+                        halt = 1'b1;
+                        pc_write = 1'b0;
+                    end
+                end
                 default: ;
             endcase
 
         end
-        else if (state == WRITEBACK)begin 
+        else if (state == WRITEBACK)begin
+
+            if(opcode == LOAD) begin
+                reg_file_write = 1'b1;
+                result_mux = `MUX3_MEM;
+                rs2_mux = `MUX2_SIGNEX;
+            end
 
         end
 

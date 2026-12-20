@@ -1,0 +1,187 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company:
+// Engineer:
+//
+// Create Date: 12/20/2026 03:58:54 PM
+// Design Name:
+// Module Name: CPUCore
+// Project Name:
+// Target Devices:
+// Tool Versions:
+// Description:
+//
+// Dependencies:
+//
+// Revision:
+// Revision 0.01 - File Created
+// Additional Comments:
+//
+//////////////////////////////////////////////////////////////////////////////////
+
+`include "constants.vh"
+
+module CPUCore#(
+    parameter INIT_FILE = "/home/aco/RISC-V/rv32i_sim/isa_tests/build/add.hex"
+)(
+    input clk,
+    input rst_n,
+    output halt
+    );
+
+    wire [`WIDTH-1:0] pc;
+    wire [`WIDTH-1:0] pc_next;
+    wire [`WIDTH-1:0] pc_plus4;
+    wire [`WIDTH-1:0] pc_plus_imm;
+    wire [`WIDTH-1:0] pc_target;
+    wire [`WIDTH-1:0] instr;
+    wire [`WIDTH-1:0] imm;
+    wire [`WIDTH-1:0] rs1_data;
+    wire [`WIDTH-1:0] rs2_data;
+    wire [`WIDTH-1:0] alu_src_a;
+    wire [`WIDTH-1:0] alu_src_b;
+    wire [`WIDTH-1:0] alu_result;
+    wire [`WIDTH-1:0] mem_data;
+    wire [`WIDTH-1:0] result;
+    wire              zero;
+
+    wire [2:0] instr_mem_mode;
+    wire       instr_mem_write;
+    wire       data_mem_write;
+    wire       pc_rst_n;
+    wire       reg_file_rst_n;
+    wire       reg_file_write;
+    wire [3:0] alu_ctrl;
+    wire [2:0] sign_extend_crtl;
+    wire       pc_mux;
+    wire       pc_write;
+    wire       jalr_mux;
+    wire       rs1_mux;
+    wire       rs2_mux;
+    wire [2:0] result_mux;
+
+    ControlUnit ctrl_unit(
+        .clk(clk),
+        .opcode(instr[6:0]),
+        .func3(instr[14:12]),
+        .func7(instr[31:25]),
+        .zero(zero),
+        .rst_n(rst_n),
+        .instr_mem_mode(instr_mem_mode),
+        .instr_mem_write(instr_mem_write),
+        .data_mem_write(data_mem_write),
+        .pc_rst_n(pc_rst_n),
+        .reg_file_rst_n(reg_file_rst_n),
+        .reg_file_write(reg_file_write),
+        .alu_ctrl(alu_ctrl),
+        .sign_extend_crtl(sign_extend_crtl),
+        .pc_mux(pc_mux),
+        .pc_write(pc_write),
+        .halt(halt),
+        .jalr_mux(jalr_mux),
+        .rs1_mux(rs1_mux),
+        .rs2_mux(rs2_mux),
+        .result_mux(result_mux)
+    );
+
+    register pc_reg(
+        .clk(clk),
+        .rst_n(pc_rst_n),
+        .wr(pc_write),
+        .inc(1'b0),
+        .data_in(pc_next),
+        .data_out(pc)
+    );
+
+    BRAMmemory #(.INIT_FILE(INIT_FILE)) mem(
+        .clk(clk),
+        .address_portA(pc),
+        .address_portB(alu_result),
+        .data_inA({`WIDTH{1'b0}}),
+        .data_inB(rs2_data),
+        .data_outA(instr),
+        .data_outB(mem_data),
+        .modeA(instr_mem_mode),
+        .modeB(instr[14:12]),
+        .weA(instr_mem_write),
+        .weB(data_mem_write)
+    );
+
+    register_file reg_file(
+        .clk(clk),
+        .rst_n(reg_file_rst_n),
+        .we(reg_file_write),
+        .rs1(instr[19:15]),
+        .rs2(instr[24:20]),
+        .rd(instr[11:7]),
+        .data_rs1(rs1_data),
+        .data_rs2(rs2_data),
+        .data_rd(result)
+    );
+
+    SignExtend sign_extend(
+        .immed(instr[31:7]),
+        .immed_op(sign_extend_crtl),
+        .result(imm)
+    );
+
+    MUX #(.INPUT_CNT(2)) rs1_sel(
+        .in({pc, rs1_data}),
+        .sel(rs1_mux),
+        .out(alu_src_a)
+    );
+
+    MUX #(.INPUT_CNT(2)) rs2_sel(
+        .in({imm, rs2_data}),
+        .sel(rs2_mux),
+        .out(alu_src_b)
+    );
+
+    ALU alu(
+        .srcA(alu_src_a),
+        .srcB(alu_src_b),
+        .alu_op(alu_ctrl),
+        .result(alu_result),
+        .zero(zero)
+    );
+
+    Adder pc_inc(
+        .a(pc),
+        .b(32'd4),
+        .result(pc_plus4)
+    );
+
+    Adder branch_adder(
+        .a(pc),
+        .b(imm),
+        .result(pc_plus_imm)
+    );
+
+    MUX #(.INPUT_CNT(2)) jalr_sel(
+        .in({{alu_result[`WIDTH-1:1], 1'b0}, pc_plus_imm}),
+        .sel(jalr_mux),
+        .out(pc_target)
+    );
+
+    MUX #(.INPUT_CNT(2)) pc_sel(
+        .in({pc_target, pc_plus4}),
+        .sel(pc_mux),
+        .out(pc_next)
+    );
+
+    MUX #(.INPUT_CNT(4)) result_sel(
+        .in({imm, pc_plus4, mem_data, alu_result}),
+        .sel(result_mux[1:0]),
+        .out(result)
+    );
+
+`ifndef SYNTHESIS
+    always @(posedge clk) begin
+        if(halt) begin
+            $display("ecall at pc = %h", pc);
+            $finish;
+        end
+    end
+`endif
+
+endmodule

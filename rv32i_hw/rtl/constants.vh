@@ -32,3 +32,6 @@
 `define MUX2_SIGNEX 1'b1
 
 `define MUX3_ALUOUT  2'b00
+`define MUX3_MEM     2'b01
+`define MUX3_PC4     2'b10
+`define MUX3_SIGNEX  2'b11
