@@ -1,4 +1,5 @@
 Time resolution is 1 ps
-ALL TESTS PASSED
-$finish called at time : 5008 ns : File "/home/aco/RISC-V/rv32i_hw/tb/signExtend_tb.v" Line 84
-INFO: xsimkernel Simulation Memory Usage: 283764 KB (Peak: 341296 KB), Simulation CPU Usage: 700 ms
+PASS: gp = 1 , ecall at pc = 000004f0
+$finish called at time : 12795 ns : File "/home/aco/RISC-V/rv32i_hw/rtl/CPUCore.v" Line 210
+PASS: gp = 1 , ecall at pc = 000004f0
+$finish called at time : 12825 ns : File "/home/aco/RISC-V/rv32i_hw/rtl/CPUCore.v" Line 210

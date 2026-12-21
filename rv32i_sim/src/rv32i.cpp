@@ -96,7 +96,8 @@ void RV32I::decode()
         
         if(this->gpr.read(3) == 1)
         {
-            std::cout<<"TEST PASS"<<std::endl<<std::endl;
+            std::cout<<"TEST PASS"<<std::endl;
+            std::cout<<"PC at :"<<to_hex(this->if_id[this->state_pointer].pc)<<std::endl;
         }else 
         {
             std::cout<<"TEST FAIL"<<this->gpr.read(3)<<std::endl<<std::endl;

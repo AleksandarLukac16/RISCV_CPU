@@ -199,9 +199,14 @@ module CPUCore#(
     );
 
 `ifndef SYNTHESIS
+    wire [`WIDTH-1:0] gp = reg_file.regs_gen[3].r.data_out;
+
     always @(posedge clk) begin
         if(halt) begin
-            $display("ecall at pc = %h", pc);
+            if(gp == 1)
+                $display("PASS: gp = %0d , ecall at pc = %h", gp, pc);
+            else
+                $display("FAIL: test %0d failed , gp = %h , ecall at pc = %h", gp >> 1, gp, pc);
             $finish;
         end
     end
