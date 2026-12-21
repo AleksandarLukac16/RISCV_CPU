@@ -23,14 +23,14 @@
 
 module SignExtend(
     input [31:7] immed,
-    input [2:0]immed_op,
+    input [2:0]  op,
     output reg [`WIDTH-1:0] result
     );
 
 
 
     always@(*)begin
-        case (immed_op)
+        case (op)
             `TYPE_I: result = {{20{immed[31]}}, immed[31:20]};
             `TYPE_S: result = {{20{immed[31]}}, immed[31:25], immed[11:7]};
             `TYPE_B: result = {{19{immed[31]}}, immed[31], immed[7], immed[30:25], immed[11:8], 1'b0};

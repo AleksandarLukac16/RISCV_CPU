@@ -1,6 +1,4 @@
-INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/rtl/ALU.v" into library xil_defaultlib
-INFO: [VRFC 10-311] analyzing module ALU
-INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/tb/alu_tb.v" into library xil_defaultlib
-INFO: [VRFC 10-311] analyzing module alu_tb
-INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/RV/RV.sim/sim_1/behav/xsim/glbl.v" into library xil_defaultlib
-INFO: [VRFC 10-311] analyzing module glbl
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/rtl/SignExtend.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module SignExtend
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/aco/RISC-V/rv32i_hw/tb/signExtend_tb.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module signExtend_tb

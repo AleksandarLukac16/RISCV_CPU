@@ -26,7 +26,8 @@ module CPUCore#(
 )(
     input clk,
     input rst_n,
-    output halt
+    output halt,
+    output uart_tx
     );
 
     wire [`WIDTH-1:0] pc;
@@ -44,6 +45,12 @@ module CPUCore#(
     wire [`WIDTH-1:0] mem_data;
     wire [`WIDTH-1:0] result;
     wire              zero;
+
+    wire [`WIDTH-1:0] ram_address;
+    wire [`WIDTH-1:0] ram_data_in;
+    wire [`WIDTH-1:0] ram_data_out;
+    wire [2:0]        ram_mode;
+    wire              ram_we;
 
     wire [2:0] instr_mem_mode;
     wire       instr_mem_write;
@@ -96,15 +103,31 @@ module CPUCore#(
     BRAMmemory #(.INIT_FILE(INIT_FILE)) mem(
         .clk(clk),
         .address_portA(pc),
-        .address_portB(alu_result),
+        .address_portB(ram_address),
         .data_inA({`WIDTH{1'b0}}),
-        .data_inB(rs2_data),
+        .data_inB(ram_data_in),
         .data_outA(instr),
-        .data_outB(mem_data),
+        .data_outB(ram_data_out),
         .modeA(instr_mem_mode),
-        .modeB(instr[14:12]),
+        .modeB(ram_mode),
         .weA(instr_mem_write),
-        .weB(data_mem_write)
+        .weB(ram_we)
+    );
+
+    memory_maping_decoder decoder(
+        .clk(clk),
+        .rst_n(rst_n),
+        .address(alu_result),
+        .data_in(rs2_data),
+        .data_out(mem_data),
+        .mode(instr[14:12]),
+        .we(data_mem_write),
+        .ram_address(ram_address),
+        .ram_data_in(ram_data_in),
+        .ram_data_out(ram_data_out),
+        .ram_mode(ram_mode),
+        .ram_we(ram_we),
+        .uart_tx(uart_tx)
     );
 
     register_file reg_file(
@@ -121,7 +144,7 @@ module CPUCore#(
 
     SignExtend sign_extend(
         .immed(instr[31:7]),
-        .immed_op(sign_extend_crtl),
+        .op(sign_extend_crtl),
         .result(imm)
     );
 

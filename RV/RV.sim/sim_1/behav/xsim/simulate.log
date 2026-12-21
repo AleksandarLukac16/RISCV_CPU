@@ -1,5 +1,4 @@
 Time resolution is 1 ps
 ALL TESTS PASSED
-$finish called at time : 20 us : File "/home/aco/RISC-V/rv32i_hw/tb/alu_tb.v" Line 104
-ALL TESTS PASSED
-$finish called at time : 20 us : File "/home/aco/RISC-V/rv32i_hw/tb/alu_tb.v" Line 104
+$finish called at time : 5008 ns : File "/home/aco/RISC-V/rv32i_hw/tb/signExtend_tb.v" Line 84
+INFO: xsimkernel Simulation Memory Usage: 283764 KB (Peak: 341296 KB), Simulation CPU Usage: 700 ms
