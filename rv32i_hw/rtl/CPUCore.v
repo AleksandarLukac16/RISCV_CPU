@@ -22,7 +22,7 @@
 `include "constants.vh"
 
 module CPUCore#(
-    parameter INIT_FILE = "/home/aco/RISC-V/rv32i_sim/isa_tests/build/add.hex"
+    parameter INIT_FILE = "/home/aco/RISC-V/rv32i_sim/isa_tests/build/addi.hex"
 )(
     input clk,
     input rst_n,
@@ -200,6 +200,7 @@ module CPUCore#(
 
 `ifndef SYNTHESIS
     wire [`WIDTH-1:0] gp = reg_file.regs_gen[3].r.data_out;
+    integer k;
 
     always @(posedge clk) begin
         if(halt) begin
@@ -207,6 +208,8 @@ module CPUCore#(
                 $display("PASS: gp = %0d , ecall at pc = %h", gp, pc);
             else
                 $display("FAIL: test %0d failed , gp = %h , ecall at pc = %h", gp >> 1, gp, pc);
+            for (k = 0; k < 32; k = k + 1)
+                $display("x%0d = %h", k, reg_file.data[k]);
             $finish;
         end
     end

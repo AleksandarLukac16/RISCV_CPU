@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SIM = ROOT / "build" / "release" / "rv32i_sim"
 TEST_DIR = ROOT / "isa_tests" / "build"
+RESULT = ROOT / "test_result.txt"
 
 if len(sys.argv) < 2:
     print(f"usage: {sys.argv[0]} all | <test> [<test> ...]")
@@ -16,11 +17,15 @@ if "all" in sys.argv[1:]:
 else:
     tests = [TEST_DIR / f"{name}.hex" for name in sys.argv[1:]]
 
-for test in tests:
-    print(f"=== {test.stem} ===", flush=True)
+with open(RESULT, "w") as out:
+    for test in tests:
+        out.write(f"=== {test.stem} ===\n")
 
-    if not test.exists():
-        print(f"{test} not found")
-        continue
+        if not test.exists():
+            out.write(f"{test} not found\n")
+            continue
 
-    subprocess.run([str(SIM), str(test)])
+        out.flush()
+        subprocess.run([str(SIM), str(test)], stdout=out, stderr=subprocess.STDOUT)
+
+print(f"results written to {RESULT}")

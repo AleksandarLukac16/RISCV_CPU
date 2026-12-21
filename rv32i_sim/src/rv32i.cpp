@@ -98,6 +98,7 @@ void RV32I::decode()
         {
             std::cout<<"TEST PASS"<<std::endl;
             std::cout<<"PC at :"<<to_hex(this->if_id[this->state_pointer].pc)<<std::endl;
+            print_state();
         }else 
         {
             std::cout<<"TEST FAIL"<<this->gpr.read(3)<<std::endl<<std::endl;
@@ -329,7 +330,7 @@ std::string _reg::print()
     std::string s("REG_FILE :");
 
     for (uint32_t i = 0; i < GPR_CNT; i++)
-        s.append("\nx").append(std::to_string(i)).append(":").append(std::to_string(this->read(i)));
+        s.append("\nx").append(std::to_string(i)).append(":").append(to_hex(this->read(i)));
 
     return s;
 }

@@ -21,7 +21,7 @@ Compiling module xil_defaultlib.MUX
 Compiling module xil_defaultlib.ALU
 Compiling module xil_defaultlib.Adder
 Compiling module xil_defaultlib.MUX(INPUT_CNT=4)
-Compiling module xil_defaultlib.CPUCore
+Compiling module xil_defaultlib.CPUCore(INIT_FILE="/home/aco/RIS...
 Compiling module xil_defaultlib.CPU_tb
 Compiling module xil_defaultlib.glbl
 Built simulation snapshot CPU_tb_behav

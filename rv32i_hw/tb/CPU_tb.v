@@ -29,7 +29,7 @@ module CPU_tb(
     wire halt;
     wire uart_tx;
 
-    CPUCore #(.INIT_FILE("/home/aco/RISC-V/rv32i_sim/isa_tests/build/add.hex")) cpu(
+    CPUCore #(.INIT_FILE("/home/aco/RISC-V/rv32i_sim/isa_tests/build/lb.hex")) cpu(
         .clk(clk),
         .rst_n(rst_n),
         .halt(halt),
