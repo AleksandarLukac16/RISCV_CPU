@@ -24,7 +24,7 @@
 module BRAMmemory#(
     parameter integer MEM_DEPTH = 2047,
     parameter INIT_FILE = "",
-    localparam integer ADDR_WIDTH = $clog2(MEM_DEPTH + 1)
+    parameter integer ADDR_WIDTH = $clog2(MEM_DEPTH + 1)
 
 )(
     input clk,
@@ -49,6 +49,11 @@ module BRAMmemory#(
     reg enableA ;
     reg enableB ;
 
+    reg [3:0]        beA;
+    reg [3:0]        beB;
+    reg [`WIDTH-1:0] wdataA;
+    reg [`WIDTH-1:0] wdataB;
+
     reg [`WIDTH-1:0] memory [MEM_DEPTH:0];
 
     initial begin
@@ -68,18 +73,37 @@ module BRAMmemory#(
     always@(posedge clk)begin 
         //port A
 
-            if(enableA) begin
-                if(modeA == BYTE_S || modeA == BYTE_U) 
-                    memory[portA_addr][address_portA[1:0]*8+:8] <= data_inA[7:0];
-                else if(modeA == WORD_S || modeA ==WORD_U) 
-                    memory[portA_addr][address_portA[1:0]*8+:16] <= data_inA[15:0];
-                else 
-                    memory[portA_addr][31:0] <= data_inA[31:0];
-                
-            end 
-            else begin 
-                outA <= memory[portA_addr];
+        if(beA[0]) memory[portA_addr][7:0]   <= wdataA[7:0];
+        if(beA[1]) memory[portA_addr][15:8]  <= wdataA[15:8];
+        if(beA[2]) memory[portA_addr][23:16] <= wdataA[23:16];
+        if(beA[3]) memory[portA_addr][31:24] <= wdataA[31:24];
+
+        if(beA == 4'b0000) outA <= memory[portA_addr];
+    end
+
+    always@(*)begin
+        beA    = 4'b0000;
+        wdataA = data_inA;
+        if(enableA) begin
+            if(modeA == BYTE_S || modeA == BYTE_U) begin
+                wdataA = {4{data_inA[7:0]}};
+                case (address_portA[1:0])
+                    2'b00: beA = 4'b0001;
+                    2'b01: beA = 4'b0010;
+                    2'b10: beA = 4'b0100;
+                    2'b11: beA = 4'b1000;
+                endcase
             end
+            else if(modeA == WORD_S || modeA == WORD_U) begin
+                wdataA = {2{data_inA[15:0]}};
+                case (address_portA[1])
+                    1'b0: beA = 4'b0011;
+                    1'b1: beA = 4'b1100;
+                endcase
+            end
+            else
+                beA = 4'b1111;
+        end
     end
 
     always@(*)begin 
@@ -96,19 +120,37 @@ module BRAMmemory#(
     always@(posedge clk) begin 
         //port B
 
-        if(enableB) begin
+        if(beB[0]) memory[portB_addr][7:0]   <= wdataB[7:0];
+        if(beB[1]) memory[portB_addr][15:8]  <= wdataB[15:8];
+        if(beB[2]) memory[portB_addr][23:16] <= wdataB[23:16];
+        if(beB[3]) memory[portB_addr][31:24] <= wdataB[31:24];
 
-            if(modeB == BYTE_S || modeB == BYTE_U) 
-                memory[portB_addr][address_portB[1:0]*8+:8] <= data_inB[7:0];
-            else if(modeB == WORD_S || modeB == WORD_U) 
-                memory[portB_addr][address_portB[1:0]*8+:16] <= data_inB[15:0];
-            else 
-                memory[portB_addr][31:0] <= data_inB[31:0];
-                
-        end 
-        else begin 
-            outB <= memory[portB_addr];
-        end 
+        if(beB == 4'b0000) outB <= memory[portB_addr];
+    end
+
+    always@(*)begin
+        beB    = 4'b0000;
+        wdataB = data_inB;
+        if(enableB) begin
+            if(modeB == BYTE_S || modeB == BYTE_U) begin
+                wdataB = {4{data_inB[7:0]}};
+                case (address_portB[1:0])
+                    2'b00: beB = 4'b0001;
+                    2'b01: beB = 4'b0010;
+                    2'b10: beB = 4'b0100;
+                    2'b11: beB = 4'b1000;
+                endcase
+            end
+            else if(modeB == WORD_S || modeB == WORD_U) begin
+                wdataB = {2{data_inB[15:0]}};
+                case (address_portB[1])
+                    1'b0: beB = 4'b0011;
+                    1'b1: beB = 4'b1100;
+                endcase
+            end
+            else
+                beB = 4'b1111;
+        end
     end
 
 

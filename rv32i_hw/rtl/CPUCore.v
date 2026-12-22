@@ -22,10 +22,9 @@
 `include "constants.vh"
 
 module CPUCore#(
-    parameter INIT_FILE = "/home/aco/RISC-V/rv32i_sim/isa_tests/build/addi.hex"
+    parameter INIT_FILE = "/home/aco/RISC-V/rv32i_sim/isa_tests/build/uart.hex"
 )(
     input clk,
-    input rst_n,
     output halt,
     output uart_tx
     );
@@ -67,8 +66,21 @@ module CPUCore#(
     wire       rs2_mux;
     wire [2:0] result_mux;
 
+    reg  [3:0] por_cnt = 4'd0;
+    wire       rst_n = &por_cnt;
+
+
+    wire cpu_clk ;
+    wire locked ;
+
+    clk_wiz_0 clk_gen(.clk_in1(clk),.clk_out1(cpu_clk),.locked(locked));
+
+    always @(posedge cpu_clk)
+        if (!locked) por_cnt <= 4'd0;
+        else if (!rst_n) por_cnt <= por_cnt + 1'b1;
+
     ControlUnit ctrl_unit(
-        .clk(clk),
+        .clk(cpu_clk),
         .opcode(instr[6:0]),
         .func3(instr[14:12]),
         .func7(instr[31:25]),
@@ -92,7 +104,7 @@ module CPUCore#(
     );
 
     register pc_reg(
-        .clk(clk),
+        .clk(cpu_clk),
         .rst_n(pc_rst_n),
         .wr(pc_write),
         .inc(1'b0),
@@ -101,7 +113,7 @@ module CPUCore#(
     );
 
     BRAMmemory #(.INIT_FILE(INIT_FILE)) mem(
-        .clk(clk),
+        .clk(cpu_clk),
         .address_portA(pc),
         .address_portB(ram_address),
         .data_inA({`WIDTH{1'b0}}),
@@ -114,8 +126,8 @@ module CPUCore#(
         .weB(ram_we)
     );
 
-    memory_maping_decoder decoder(
-        .clk(clk),
+    memory_maping_decoder #(.CLK(50_000_000)) decoder(
+        .clk(cpu_clk),
         .rst_n(rst_n),
         .address(alu_result),
         .data_in(rs2_data),
@@ -131,7 +143,7 @@ module CPUCore#(
     );
 
     register_file reg_file(
-        .clk(clk),
+        .clk(cpu_clk),
         .rst_n(reg_file_rst_n),
         .we(reg_file_write),
         .rs1(instr[19:15]),
@@ -202,7 +214,7 @@ module CPUCore#(
     wire [`WIDTH-1:0] gp = reg_file.regs_gen[3].r.data_out;
     integer k;
 
-    always @(posedge clk) begin
+    always @(posedge cpu_clk) begin
         if(halt) begin
             if(gp == 1)
                 $display("PASS: gp = %0d , ecall at pc = %h", gp, pc);

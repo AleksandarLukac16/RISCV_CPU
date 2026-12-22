@@ -67,7 +67,7 @@ function [DATA_WIDTH-1:0] decode(
     );
 
     begin
-        assign decode = en << to_decode;
+        decode = en << to_decode;
     end
 
 endfunction

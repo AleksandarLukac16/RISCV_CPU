@@ -67,3 +67,4 @@ x29 = 00000000
 x30 = 00000000
 x31 = 00000000
 $finish called at time : 6465 ns : File "/home/aco/RISC-V/rv32i_hw/rtl/CPUCore.v" Line 213
+INFO: xsimkernel Simulation Memory Usage: 284512 KB (Peak: 341524 KB), Simulation CPU Usage: 710 ms

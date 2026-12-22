@@ -31,7 +31,6 @@ module CPU_tb(
 
     CPUCore #(.INIT_FILE("/home/aco/RISC-V/rv32i_sim/isa_tests/build/lb.hex")) cpu(
         .clk(clk),
-        .rst_n(rst_n),
         .halt(halt),
         .uart_tx(uart_tx)
     );
@@ -44,7 +43,7 @@ module CPU_tb(
     end
 
     initial begin
-        #1000000;
+        #3000000;
         $display("TIMEOUT at pc = %h", cpu.pc);
         $finish;
     end
